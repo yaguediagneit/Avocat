@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PasswordInput } from "@/components/password-input";
 
 interface AdminUnlockButtonProps {
   /** Fonction appelée après authentification admin réussie. */
@@ -101,8 +102,8 @@ export function AdminUnlockButton({ onUnlock, compact = false }: AdminUnlockButt
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium">Mot de passe</label>
-                  <input
-                    type="password"
+                  <PasswordInput
+                    
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="input"
@@ -172,8 +173,8 @@ export function AdminUnlockButton({ onUnlock, compact = false }: AdminUnlockButt
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium">Mot de passe</label>
-                <input
-                  type="password"
+                <PasswordInput
+                  
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="input"

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AuroraBackground } from "@/components/landing/aurora";
+import { PasswordInput } from "@/components/password-input";
 
 export default function ClientLoginPage() {
   const [email, setEmail] = useState("");
@@ -79,8 +80,8 @@ export default function ClientLoginPage() {
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium">Mot de passe</label>
-              <input
-                type="password"
+              <PasswordInput
+                
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="input w-full bg-cabinet-900/50 text-white placeholder:text-cabinet-300/50"

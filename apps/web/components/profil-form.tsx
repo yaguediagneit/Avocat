@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PasswordInput } from "@/components/password-input";
 
 interface ProfilFormProps {
   initialUser: {
@@ -232,8 +233,8 @@ export function ProfilForm({ initialUser }: ProfilFormProps) {
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium">Mot de passe actuel</label>
-            <input
-              type="password"
+            <PasswordInput
+              
               value={pwd.currentPassword}
               onChange={(e) => setPwd((p) => ({ ...p, currentPassword: e.target.value }))}
               className="input"
@@ -242,8 +243,8 @@ export function ProfilForm({ initialUser }: ProfilFormProps) {
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium">Nouveau mot de passe</label>
-            <input
-              type="password"
+            <PasswordInput
+              
               value={pwd.password}
               onChange={(e) => setPwd((p) => ({ ...p, password: e.target.value }))}
               className="input"
@@ -257,8 +258,8 @@ export function ProfilForm({ initialUser }: ProfilFormProps) {
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium">Confirmer le nouveau mot de passe</label>
-            <input
-              type="password"
+            <PasswordInput
+              
               value={pwd.confirmPassword}
               onChange={(e) => setPwd((p) => ({ ...p, confirmPassword: e.target.value }))}
               className="input"

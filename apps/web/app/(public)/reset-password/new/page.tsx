@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { AuroraBackground } from "@/components/landing/aurora";
+import { PasswordInput } from "@/components/password-input";
 
 function ResetNewContent() {
   const router = useRouter();
@@ -103,8 +104,8 @@ function ResetNewContent() {
               <label className="mb-1 block text-sm font-medium">
                 Nouveau mot de passe
               </label>
-              <input
-                type="password"
+              <PasswordInput
+                
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="input w-full bg-cabinet-900/50 text-white placeholder:text-cabinet-300/50"
@@ -121,8 +122,8 @@ function ResetNewContent() {
               <label className="mb-1 block text-sm font-medium">
                 Confirmer le mot de passe
               </label>
-              <input
-                type="password"
+              <PasswordInput
+                
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 className="input w-full bg-cabinet-900/50 text-white placeholder:text-cabinet-300/50"

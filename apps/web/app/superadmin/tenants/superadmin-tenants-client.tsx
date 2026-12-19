@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTableSort } from "@/components/table-sort";
+import { PasswordInput } from "@/components/password-input";
 
 interface Plan {
   id: string;
@@ -297,7 +298,7 @@ export function SuperadminTenantsClient({ initialTenants }: { initialTenants: Te
           </div>
           <div>
             <label className="text-sm text-gray-600">Mot de passe admin</label>
-            <input name="adminPassword" type="password" value={form.adminPassword} onChange={handleChange} className="input" required />
+            <PasswordInput name="adminPassword" value={form.adminPassword} onChange={handleChange} className="input" required />
           </div>
         </div>
         <button type="submit" className="btn-primary" disabled={loading}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { PasswordInput } from "@/components/password-input";
 
 interface Plan {
   id: string;
@@ -263,7 +264,7 @@ export default function NouveauTenantPage() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium uppercase text-white/60">Mot de passe admin *</label>
-              <input name="adminPassword" type="password" value={form.adminPassword} onChange={handleChange} className="input w-full bg-white/5 text-white placeholder:text-white/30" required />
+              <PasswordInput name="adminPassword" value={form.adminPassword} onChange={handleChange} className="input w-full bg-white/5 text-white placeholder:text-white/30" required />
             </div>
           </div>
         </div>

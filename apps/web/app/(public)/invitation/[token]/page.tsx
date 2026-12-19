@@ -3,6 +3,7 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AuroraBackground } from "@/components/landing/aurora";
+import { PasswordInput } from "@/components/password-input";
 
 const RULES = [
   { label: "Au moins 10 caractères", test: (p: string) => p.length >= 10 },
@@ -101,8 +102,8 @@ function InvitationContent() {
               </p>
               <div>
                 <label className="mb-1 block text-sm font-medium">Nouveau mot de passe</label>
-                <input
-                  type="password"
+                <PasswordInput
+                  
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="input w-full bg-cabinet-900/50 text-white placeholder:text-cabinet-300/50"
@@ -122,8 +123,8 @@ function InvitationContent() {
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium">Confirmer le mot de passe</label>
-                <input
-                  type="password"
+                <PasswordInput
+                  
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   className="input w-full bg-cabinet-900/50 text-white placeholder:text-cabinet-300/50"

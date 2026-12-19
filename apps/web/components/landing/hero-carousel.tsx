@@ -46,6 +46,8 @@ export function HeroCarousel({ images, interval = 10000, className, index }: Her
     <div className={cn("absolute inset-0 overflow-hidden", className)}>
       {images.map((src, i) => {
         const isActive = i === imageIndex;
+        const near = i === imageIndex || i === (imageIndex + 1) % images.length || i === (imageIndex - 1 + images.length) % images.length;
+        if (!near) return null;
         const offset = getOffset(i);
         return (
           <div
@@ -64,6 +66,7 @@ export function HeroCarousel({ images, interval = 10000, className, index }: Her
               fill
               sizes="100vw"
               priority={i === 0}
+              quality={65}
               className={cn("object-cover", isActive && "animate-ken-burns")}
             />
           </div>

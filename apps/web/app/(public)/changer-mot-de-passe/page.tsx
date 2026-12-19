@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PasswordInput } from "@/components/password-input";
 
 const RULES = [
   { label: "Au moins 10 caractères", test: (p: string) => p.length >= 10 },
@@ -60,8 +61,8 @@ export default function ChangerMotDePassePage() {
         {error && <div className="rounded-md bg-red-100 p-2 text-sm text-red-700">{error}</div>}
         <div>
           <label className="mb-1 block text-sm font-medium">Mot de passe actuel</label>
-          <input
-            type="password"
+          <PasswordInput
+            
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             className="input w-full"
@@ -70,8 +71,8 @@ export default function ChangerMotDePassePage() {
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium">Nouveau mot de passe</label>
-          <input
-            type="password"
+          <PasswordInput
+            
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="input w-full"
@@ -91,8 +92,8 @@ export default function ChangerMotDePassePage() {
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium">Confirmer le nouveau mot de passe</label>
-          <input
-            type="password"
+          <PasswordInput
+            
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             className="input w-full"

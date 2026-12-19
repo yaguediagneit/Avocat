@@ -63,6 +63,7 @@ async function route(req: NextRequest): Promise<NextResponse> {
   if (
     pathname.startsWith("/login") ||
     pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/api/landing-image/") ||
     pathname.startsWith("/client/login") ||
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/reset-password") ||

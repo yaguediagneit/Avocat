@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { createHash } from "node:crypto";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { publicPrisma, getTenantPrisma } from "@/lib/prisma";
@@ -58,8 +59,18 @@ function getSubdomain(host: string): string | null {
   return candidate;
 }
 
+/** Remplace une data-URL (base64) par une URL légère servie/optimisée, pour ne pas alourdir le HTML. */
+function lightImage(src: string | null | undefined, tenantId: string, kind: string, index = 0): string {
+  if (!src) return src ?? "";
+  const m = /^data:(image\/(?:png|jpeg|webp|gif|avif));base64,/.exec(src);
+  if (!m) return src;
+  const v = createHash("sha1").update(src).digest("hex").slice(0, 10);
+  return `/api/landing-image/${tenantId}/${kind}/${index}?v=${v}`;
+}
+
 function buildCabinetData(
   tenant: {
+    id: string;
     raisonSociale: string;
     adresse: string | null;
     identifiantFiscal: string | null;
@@ -73,17 +84,19 @@ function buildCabinetData(
     raisonSociale: tenant.raisonSociale,
     description: String(config.description || "Cabinet Juridique Multidisciplinaire"),
     slogan: String(config.slogan || "Un accompagnement juridique rigoureux et confidentiel."),
-    presentationImage: String(config.presentationImage || ""),
+    presentationImage: lightImage(String(config.presentationImage || ""), tenant.id, "presentation"),
     presentationTexte: String(config.presentationTexte || ""),
     adresse: tenant.adresse ?? null,
     identifiantFiscal: tenant.identifiantFiscal ?? null,
-    logoUrl: tenant.logoUrl ?? null,
+    logoUrl: tenant.logoUrl ? lightImage(tenant.logoUrl, tenant.id, "logo") : null,
     identificationLegale: String(config.identificationLegale ?? ""),
     telephonePrincipal: String(config.telephonePrincipal ?? ""),
     telephoneSecondaire: String(config.telephoneSecondaire ?? ""),
     email: String(config.email ?? ""),
     siteWeb: String(config.siteWeb ?? ""),
-    landingImages: Array.isArray(config.landingImages) ? (config.landingImages as string[]) : [],
+    landingImages: Array.isArray(config.landingImages)
+      ? (config.landingImages as string[]).map((s, i) => lightImage(s, tenant.id, "hero", i))
+      : [],
     valeurs: Array.isArray(config.valeurs) ? (config.valeurs as { titre: string; description: string }[]) : [],
     temoignages: Array.isArray(config.temoignages) ? (config.temoignages as { auteur: string; role: string; texte: string }[]) : [],
     hero: Array.isArray(config.hero)
