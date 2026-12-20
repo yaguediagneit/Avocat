@@ -40,7 +40,7 @@ interface CabinetLandingProps {
  * du DOM, donc non indexée par les moteurs de recherche. Seules les coordonnées du cabinet
  * (en-tête, contact, JSON-LD) doivent apparaître dans les résultats Google.
  */
-const DEVELOPER_CREDIT = "Conception : yaguediagne.it@gmail.com | +221 77 514 74 41 | +221 77 712 61 39";
+const DEVELOPER_CREDIT = "Conception : yaguediagne.it@gmail.com | +221 77 514 74 41";
 
 /**
  * Landing page d'un cabinet — Server Component. Seules les parties animées
