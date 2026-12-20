@@ -36,6 +36,13 @@ interface CabinetLandingProps {
 }
 
 /**
+ * Mention du concepteur : injectée via `content: attr()` (CSS) pour rester hors du texte
+ * du DOM, donc non indexée par les moteurs de recherche. Seules les coordonnées du cabinet
+ * (en-tête, contact, JSON-LD) doivent apparaître dans les résultats Google.
+ */
+const DEVELOPER_CREDIT = "Conception : yaguediagne.it@gmail.com | +221 77 514 74 41 | +221 77 712 61 39";
+
+/**
  * Landing page d'un cabinet — Server Component. Seules les parties animées
  * (`HeroSlides`, `HeroCarousel`, `ScrollReveal`, `SpotlightCard`, `AnimatedCounter`,
  * `CabinetNavHeader`) sont des Client Components ; le reste est rendu côté serveur.
@@ -56,6 +63,16 @@ export function CabinetLanding({ cabinet }: CabinetLandingProps) {
   const hasPresentation =
     cabinet.presentationTexte.trim().length > 0 || cabinet.presentationImage.trim().length > 0;
   const themeCss = cabinet.theme ? getThemeCss(cabinet.theme) : "";
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "LegalService",
+    name: cabinet.raisonSociale,
+    description: cabinet.slogan,
+    ...(cabinet.telephonePrincipal && { telephone: cabinet.telephonePrincipal }),
+    ...(cabinet.email && { email: cabinet.email }),
+    ...(cabinet.adresse && { address: { "@type": "PostalAddress", streetAddress: cabinet.adresse, addressCountry: "SN" } }),
+    ...(cabinet.siteWeb && { url: cabinet.siteWeb }),
+  };
   const ctaHref = cabinet.email ? `mailto:${cabinet.email}` : "#contact";
 
   // Première section cible pour la flèche de défilement
@@ -70,6 +87,10 @@ export function CabinetLanding({ cabinet }: CabinetLandingProps) {
   return (
     <div className={cn("landing-root", cabinet.theme && "landing-theme")}>
       {cabinet.theme && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
 
       {/* En-tête responsive moderne avec menu d'ancres et tiroir mobile */}
       <CabinetNavHeader
@@ -590,9 +611,12 @@ export function CabinetLanding({ cabinet }: CabinetLandingProps) {
                 Identifiant fiscal : {cabinet.identifiantFiscal}
               </p>
             )}
-            <p className="pointer-events-none select-none text-[10px] font-medium leading-relaxed tracking-[0.2em] text-cabinet-400/30 pt-2">
-              Conception : yaguediagne.it@gmail.com | +221 77 514 74 41 | +221 77 712 61 39
-            </p>
+            <p
+              aria-hidden="true"
+              data-nosnippet
+              data-credit={DEVELOPER_CREDIT}
+              className="pointer-events-none select-none text-[10px] font-medium leading-relaxed tracking-[0.2em] text-cabinet-400/30 pt-2 after:content-[attr(data-credit)]"
+            />
           </div>
         </footer>
       </main>
