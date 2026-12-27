@@ -9,6 +9,8 @@ export interface ShellNavItem {
   href: string;
   label: string;
   exact?: boolean;
+  /// Clé dans ICONS pour un pictogramme dédié (topItems/bottomItems).
+  icon?: string;
 }
 
 export interface ShellNavGroup {
@@ -27,6 +29,8 @@ interface CabinetShellProps {
   userInitials: string;
   topItems: ShellNavItem[];
   groups: ShellNavGroup[];
+  /// Liens affichés après tous les groupes (ex. GED, après Administration).
+  bottomItems?: ShellNavItem[];
   showParametrage: boolean;
   estSuperAdmin: boolean;
   children: React.ReactNode;
@@ -34,13 +38,13 @@ interface CabinetShellProps {
 
 const ICONS: Record<string, React.ReactNode> = {
   home: (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="m3 10 9-7 9 7" />
       <path d="M5 8.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V8.5" />
     </svg>
   ),
   pilotage: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 7a3 3 0 0 1 3-3h1l2 4H6a3 3 0 0 1-3-3z" />
       <path d="M21 7a3 3 0 0 0-3-3h-1l-2 4h3a3 3 0 0 0 3-3z" />
       <path d="M9 8h6" />
@@ -52,17 +56,24 @@ const ICONS: Record<string, React.ReactNode> = {
     </svg>
   ),
   parametre: (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="3" />
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>
   ),
   personnel: (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
       <circle cx="9" cy="7" r="4" />
       <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
       <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  ),
+  ged: (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M3 13h18" />
     </svg>
   ),
 };
@@ -130,6 +141,7 @@ export function CabinetShell({
   userInitials,
   topItems,
   groups,
+  bottomItems = [],
   showParametrage,
   estSuperAdmin,
   children,
@@ -295,6 +307,23 @@ export function CabinetShell({
             </div>
           );
         })}
+
+        {bottomItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => setMobileOpen(false)}
+            className={cn(
+              "mt-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              isItemActive(item)
+                ? "bg-cabinet-600 text-white"
+                : "text-cabinet-300/80 hover:bg-white/5 hover:text-white"
+            )}
+          >
+            <span>{item.icon ? ICONS[item.icon] : ICONS.home}</span>
+            {item.label}
+          </Link>
+        ))}
       </nav>
 
       <div className="space-y-0.5 border-t border-white/10 px-3 py-3">
@@ -427,13 +456,29 @@ export function CabinetShell({
                         : "text-cabinet-200/90 hover:bg-white/10 hover:text-white"
                     )}
                   >
-                    <span className="text-base leading-none">{ICONS[group.icon] || group.icon}</span>
+                    <span className="text-lg leading-none">{ICONS[group.icon] || group.icon}</span>
                     {group.label}
                     {chevron(open)}
                   </button>
                 </div>
               );
             })}
+
+            {bottomItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors",
+                  isItemActive(item)
+                    ? "bg-cabinet-700/70 text-white"
+                    : "text-cabinet-200/90 hover:bg-white/10 hover:text-white"
+                )}
+              >
+                {item.icon ? ICONS[item.icon] : ICONS.home}
+                {item.label}
+              </Link>
+            ))}
 
             {showParametrage && (
               <Link

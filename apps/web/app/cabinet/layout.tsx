@@ -11,6 +11,8 @@ interface NavItemDef {
   /// Permission requise (resource + action) pour afficher le lien.
   /// `null`/absent = visible par tout utilisateur authentifié du cabinet.
   permission?: { resource: string; action: "read" | "write" } | null;
+  /// Icône dédiée (clé de ICONS dans cabinet-shell) pour les bottomItems.
+  icon?: string;
 }
 
 interface NavGroupDef {
@@ -22,6 +24,11 @@ interface NavGroupDef {
 
 const TOP_ITEMS: NavItemDef[] = [
   { href: "/cabinet", label: "Tableau de bord", exact: true, permission: null },
+];
+
+// Liens affichés après tous les groupes (en bas du menu, après « Administration »).
+const BOTTOM_ITEMS: NavItemDef[] = [
+  { href: "/cabinet/ged", label: "GED", icon: "ged", permission: { resource: "documents", action: "read" } },
 ];
 
 const NAV_GROUPS: NavGroupDef[] = [
@@ -136,6 +143,7 @@ export default async function DashboardLayout({
   };
 
   const topItems = TOP_ITEMS.filter(permitted).map(({ href, label, exact }) => ({ href, label, exact }));
+  const bottomItems = BOTTOM_ITEMS.filter(permitted).map(({ href, label, icon }) => ({ href, label, icon }));
   const groups: ShellNavGroup[] = NAV_GROUPS.map((g) => ({
     id: g.id,
     label: g.label,
@@ -154,6 +162,7 @@ export default async function DashboardLayout({
       userRole={user?.role?.nom || ""}
       userInitials={user ? `${user.prenom.charAt(0)}${user.nom.charAt(0)}` : "?"}
       topItems={topItems}
+      bottomItems={bottomItems}
       groups={groups}
       showParametrage={!!user?.role?.estAdmin}
       estSuperAdmin={estSuperAdmin}

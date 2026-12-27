@@ -43,6 +43,13 @@ const nextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
         ],
       },
+      {
+        // Le contenu GED (aperçu/impression) doit pouvoir être embarqué en iframe same-origin.
+        source: "/api/ged/file/:id/content",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
     ];
   },
   webpack: (config, { isServer }) => {

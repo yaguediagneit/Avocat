@@ -162,6 +162,12 @@
   des charges, appelable aussi par une tâche planifiée) ou `POST /api/charges/[id]/amortissements`
   pour une charge/dotation précise. Idempotence par `amortissement-<id>`.
 - Le montant d'une immobilisation n'est plus modifiable dès qu'une dotation est comptabilisée.
+- `ChargeCategory.immobilisationAccountCode` (classe 2, nullable) fait d'une catégorie une
+  « immobilisation » : le formulaire nouvelle charge pré-coche la section amortissement et
+  pré-sélectionne ce compte. Catégories seedées : informatique 2442, bureautique 2443,
+  mobilier 2444, véhicule achat 2451, véhicule location-acquisition 2456 ; charges
+  véhicule : location 6223, assurance 6252, entretien 6242. Après ajout du champ,
+  `scripts/push-tenant-schema.js` doit être joué sur chaque schéma tenant (db push).
 
 ## Administration / audiences
 - `POST /api/administration/audiences` crée le `Hearing` ET un `Evenement` (calendrier) dans la
@@ -393,3 +399,23 @@
 - `createTenant` ne stocke plus `tenant.databaseUrl` (null → URL dérivée de `DATABASE_URL` +
   `schemaName` à l'exécution). Une URL stockée fige l'hôte et le mot de passe : à réserver aux
   cabinets sur base dédiée.
+
+## GED (Gestion Électronique de Documents)
+- Port complet du module PHP de GESTIMMO (`admin/ged/`) : arborescence de dossiers
+  (`GedDossier`, statut en_cours/complet + statuts personnalisés `GedStatut`, verrou `verrouille`),
+  fichiers versionnés (`GedFichier` + `GedFichierVersion`), corbeille + purge,
+  partages lecture seule (`GedPartage`), droits par dossier (`GedDossierAcces` : aucun/lecture/
+  modification, hérités des ancêtres), thèmes (`GedTheme`) et labels (`GedLabel`/`GedFichierLabel`),
+  journal d'audit `GedJournal` (rétention 365 j, CSV).
+- Logique : `lib/ged.ts` (droits, niveaux, versions, copie récursive, stats) ; assemblage des
+  données : `lib/ged-data.ts` (`getGedData`, partagé page + API). UI : `app/cabinet/ged/page.tsx` +
+  `components/ged/` (ged-app.tsx client, ged.css scopé `.ged-app` clair/sombre, icons.tsx SVG).
+- API : `POST /api/ged/action` (mutations), `POST /api/ged/upload` (XHR multi-fichiers + versions),
+  `GET /api/ged/data`, `GET /api/ged/file/[id]/content?mode=view|download&v=n` (Aperçu/téléchargement
+  contrôlé par les niveaux de dossier), `GET /api/ged/journal` (JSON + `export=csv`).
+- Permissions : réutilise la ressource RBAC `documents` (read/write/delete) — pas de ressource
+  `ged` dédiée ; le journal est réservé aux admins (`gedCanViewJournal`).
+- Stockage : fichiers dans S3 via `lib/ged.ts` (`gedStore`/`gedReadStored`, clés
+  `tenants/{tenantId}/ged/...`), sha256, limite 10 Mo, pdf/doc/xls/images.
+- Le client Prisma tenant doit être régénéré après ajout des modèles
+  (`npm run db:generate:tenant`) puis `node scripts/push-tenant-schema.js` sur chaque tenant.

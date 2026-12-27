@@ -530,11 +530,12 @@ model Paiement {
 }
 
 model ChargeCategory {
-  id          String   @id @default(uuid())
-  code        String   @unique
-  label       String
-  accountCode String?  @map("account_code")
-  description String?
+  id                        String   @id @default(uuid())
+  code                      String   @unique
+  label                     String
+  accountCode               String?  @map("account_code")
+  immobilisationAccountCode String?  @map("immobilisation_account_code")
+  description               String?
   isActive    Boolean  @default(true) @map("is_active")
   ordre       Int      @default(0)
   createdAt   DateTime @default(now()) @map("created_at")
@@ -2916,4 +2917,188 @@ model RecoursEvenement {
   @@index([recoursId])
   @@index([createdAt])
   @@map("recours_evenements")
+}
+
+// ─────────────────────────────────────────────────────────────
+// GED — Gestion Électronique des Documents (portée depuis GESTIMMO)
+// Arborescence de dossiers, fichiers versionnés, thèmes, labels,
+// statuts personnalisés, restrictions d'accès, partages et journal.
+// ─────────────────────────────────────────────────────────────
+
+/// Dossier (arborescence) de la GED. `parentId` null = racine.
+/// `statut` de base : "en_cours" | "complet" ; `statutId` pointe vers
+/// un GedStatut personnalisé (son `base` détermine le comportement).
+model GedDossier {
+  id          String   @id @default(uuid())
+  nom         String
+  parentId    String?
+  parent      GedDossier?  @relation("GedDossierParent", fields: [parentId], references: [id])
+  enfants     GedDossier[] @relation("GedDossierParent")
+  statut      String   @default("en_cours")
+  statutId    String?
+  statutLie   GedStatut? @relation(fields: [statutId], references: [id])
+  /// Verrouillé : seul un administrateur peut rouvrir/modifier.
+  verrouille  Boolean  @default(false)
+  createdBy   String
+  deletedAt   DateTime?
+  deletedBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  fichiers    GedFichier[]
+  acces       GedDossierAcces[]
+  partages    GedPartage[]
+
+  @@index([parentId])
+  @@index([statut])
+  @@index([deletedAt])
+  @@map("ged_dossiers")
+}
+
+/// Statut personnalisé de dossier GED (ex. "En validation").
+/// `base` = "en_cours" | "complet" (comportement verrouillable).
+model GedStatut {
+  id        String   @id @default(uuid())
+  nom       String   @unique
+  couleur   String   @default("#3b82f6")
+  base      String   @default("en_cours")
+  createdAt DateTime @default(now())
+  dossiers  GedDossier[]
+
+  @@map("ged_statuts")
+}
+
+/// Thème (couleur) associable aux fichiers GED.
+model GedTheme {
+  id        String   @id @default(uuid())
+  nom       String   @unique
+  couleur   String   @default("#3b82f6")
+  actif     Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@map("ged_themes")
+}
+
+/// Label (étiquette colorée) associable aux fichiers GED.
+model GedLabel {
+  id        String   @id @default(uuid())
+  nom       String   @unique
+  couleur   String   @default("#64748b")
+  createdAt DateTime @default(now())
+  fichiers  GedFichierLabel[]
+
+  @@map("ged_labels")
+}
+
+/// Fichier de la GED (versionné, rattaché à un dossier).
+model GedFichier {
+  id             String   @id @default(uuid())
+  nomOriginal    String
+  nomAffichage   String
+  description    String?
+  dossierId      String
+  dossier        GedDossier @relation(fields: [dossierId], references: [id])
+  themeId        String?
+  /// Clé de stockage S3 (chiffrée AES-256-GCM si GED_ENCRYPT_KEY est défini, suffixe .enc).
+  cheminStockage String
+  taille         Int      @default(0)
+  mimeType       String
+  extension      String
+  hashSha256     String
+  versionCourante Int     @default(1)
+  uploadedBy     String
+  deletedAt      DateTime?
+  deletedBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  versions       GedFichierVersion[]
+  labels         GedFichierLabel[]
+
+  @@index([dossierId])
+  @@index([themeId])
+  @@index([uploadedBy])
+  @@index([createdAt])
+  @@index([deletedAt])
+  @@map("ged_fichiers")
+}
+
+/// Version antérieure d'un fichier GED.
+model GedFichierVersion {
+  id             String   @id @default(uuid())
+  fichierId      String
+  fichier        GedFichier @relation(fields: [fichierId], references: [id], onDelete: Cascade)
+  versionNumero  Int
+  nomOriginal    String
+  cheminStockage String
+  taille         Int      @default(0)
+  mimeType       String
+  extension      String
+  hashSha256     String
+  note           String?
+  uploadedBy     String
+  createdAt      DateTime @default(now())
+
+  @@unique([fichierId, versionNumero])
+  @@index([fichierId])
+  @@map("ged_fichier_versions")
+}
+
+/// Association fichier ↔ label (N-N).
+model GedFichierLabel {
+  fichierId String
+  fichier   GedFichier @relation(fields: [fichierId], references: [id], onDelete: Cascade)
+  labelId   String
+  label     GedLabel   @relation(fields: [labelId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+
+  @@id([fichierId, labelId])
+  @@index([labelId])
+  @@map("ged_fichier_labels")
+}
+
+/// Journal d'audit de la GED (lecture seule, rétention 365 jours).
+model GedJournal {
+  id         BigInt   @id @default(autoincrement())
+  userId     String?
+  action     String
+  /// "session" | "dossier" | "fichier" | "theme" | "label"
+  objetType  String
+  objetId    String?
+  objetNom   String?
+  details    String?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([objetType, objetId])
+  @@index([userId])
+  @@map("ged_journal")
+}
+
+/// Restriction d'accès par dossier : absence de ligne = modification.
+/// `niveau` : "aucun" | "lecture" (modification = pas de ligne).
+model GedDossierAcces {
+  dossierId String
+  dossier   GedDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  userId    String
+  niveau    String
+  createdAt DateTime @default(now())
+
+  @@id([dossierId, userId])
+  @@index([userId])
+  @@map("ged_dossier_acces")
+}
+
+/// Partage en lecture seule d'un dossier avec un utilisateur.
+model GedPartage {
+  dossierId String
+  dossier   GedDossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  userId    String
+  sharedBy  String
+  createdAt DateTime @default(now())
+
+  @@id([dossierId, userId])
+  @@index([userId])
+  @@map("ged_partages")
 }
