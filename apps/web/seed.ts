@@ -1106,6 +1106,17 @@ async function seedComptabiliteConfig(prisma: any) {
     { code: "eau", label: "Facture d'eau (SEN EAU)", accountCode: "6061", description: "Paiement facture d'eau", ordre: 90 },
     { code: "telephone", label: "Facture de téléphone", accountCode: "614", description: "Paiement facture de téléphone", ordre: 100 },
     { code: "internet", label: "Facture Internet", accountCode: "614", description: "Paiement facture internet", ordre: 110 },
+    // Immobilisations (classe 2) : la catégorie pré-coche la section
+    // « Immobilisation amortie » du formulaire de charge avec le compte indiqué.
+    { code: "informatique", label: "Équipements informatiques", immobilisationAccountCode: "2442", description: "Ordinateurs, imprimantes, matériel informatique — immobilisation", ordre: 120 },
+    { code: "bureautique", label: "Matériel bureautique", immobilisationAccountCode: "2443", description: "Matériel bureautique — immobilisation", ordre: 130 },
+    { code: "mobilier_bureau", label: "Mobilier de bureau", immobilisationAccountCode: "2444", description: "Mobilier de bureau — immobilisation", ordre: 140 },
+    { code: "vehicule_achat", label: "Véhicule — achat", immobilisationAccountCode: "2451", description: "Matériel automobile — immobilisation amortie", ordre: 150 },
+    { code: "vehicule_location_acquisition", label: "Véhicule — location-acquisition", immobilisationAccountCode: "2456", description: "Matériel de transport de location-acquisition — immobilisation amortie", ordre: 160 },
+    // Charges courantes liées aux véhicules (classe 6).
+    { code: "vehicule_location", label: "Location de véhicule", accountCode: "6223", description: "Loyer de location de véhicule", ordre: 170 },
+    { code: "vehicule_assurance", label: "Assurance véhicule", accountCode: "6252", description: "Prime d'assurance du véhicule", ordre: 180 },
+    { code: "vehicule_entretien", label: "Entretien / réparations véhicule", accountCode: "6242", description: "Entretien et réparations du véhicule", ordre: 190 },
   ];
 
   for (const c of categories) {

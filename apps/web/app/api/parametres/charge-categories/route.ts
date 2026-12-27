@@ -6,6 +6,7 @@ const schema = z.object({
   code: z.string().min(1),
   label: z.string().min(1),
   accountCode: z.string().optional(),
+  immobilisationAccountCode: z.string().optional().nullable(),
   description: z.string().optional(),
   ordre: z.number().int().default(0),
   isActive: z.boolean().default(true),

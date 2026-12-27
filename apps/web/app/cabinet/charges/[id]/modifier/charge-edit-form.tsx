@@ -13,6 +13,7 @@ interface TvaRate {
 interface Category {
   id: string;
   label: string;
+  immobilisationAccountCode?: string | null;
 }
 
 interface ChargeData {
@@ -95,6 +96,7 @@ export function ChargeEditForm({ charge, categories, tvaRates }: ChargeEditFormP
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.label}
+                {c.immobilisationAccountCode ? ` — immobilisation ${c.immobilisationAccountCode}` : ""}
               </option>
             ))}
           </select>

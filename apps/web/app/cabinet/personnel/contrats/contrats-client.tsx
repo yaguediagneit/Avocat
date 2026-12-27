@@ -325,6 +325,10 @@ export function ContratsClient({ employees, contracts, approbateurs, canManage, 
               value={form.employeeId}
               onChange={(e) => {
                 const employeeId = e.target.value;
+                if (employeeId === "__new__") {
+                  router.push("/cabinet/personnel/nouveau?retour=/cabinet/personnel/contrats");
+                  return;
+                }
                 setForm({ ...form, employeeId, ...employeeFields(employeeId) });
               }}
             >
@@ -334,6 +338,7 @@ export function ContratsClient({ employees, contracts, approbateurs, canManage, 
                   {e.firstName} {e.lastName} ({e.employeeCode})
                 </option>
               ))}
+              <option value="__new__">+ Ajouter employé…</option>
             </select>
           </div>
           <div>

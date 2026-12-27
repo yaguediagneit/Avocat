@@ -78,43 +78,43 @@ export default async function PersonnelPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="space-y-3">
         <h1 className="text-2xl font-bold">Gestion du personnel</h1>
         <div className="no-scrollbar flex min-w-max items-end gap-1 overflow-x-auto rounded-t-xl border border-cabinet-200/80 bg-cabinet-100/50 px-3 pt-2">
           <Link
             href="/cabinet/personnel/nouveau"
-            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-emerald-200/80 border-t-emerald-500 bg-emerald-100 px-3 py-2 text-center text-[10px] font-semibold text-emerald-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-emerald-200"
+            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-emerald-200/80 border-t-emerald-500 bg-emerald-100 px-4 py-2.5 text-center text-xs font-semibold text-emerald-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-emerald-200"
           >
             + Ajouter un employé
           </Link>
           <Link
             href="/cabinet/personnel/contrats"
-            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-yellow-200/80 border-t-yellow-500 bg-yellow-100 px-3 py-2 text-center text-[10px] font-semibold text-yellow-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-yellow-200"
+            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-yellow-200/80 border-t-yellow-500 bg-yellow-100 px-4 py-2.5 text-center text-xs font-semibold text-yellow-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-yellow-200"
           >
             Contrats
           </Link>
           <Link
             href="/cabinet/personnel/nouvelle_paie"
-            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-green-200/80 border-t-green-500 bg-green-100 px-3 py-2 text-center text-[10px] font-semibold text-green-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-green-200"
+            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-green-200/80 border-t-green-500 bg-green-100 px-4 py-2.5 text-center text-xs font-semibold text-green-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-green-200"
           >
             + Ajouter Nouvelle Fiche Paie
           </Link>
           <Link
             href="#derniers-bulletins"
-            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-gray-200/80 border-t-gray-500 bg-gray-100 px-3 py-2 text-center text-[10px] font-semibold text-gray-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-gray-200"
+            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-gray-200/80 border-t-gray-500 bg-gray-100 px-4 py-2.5 text-center text-xs font-semibold text-gray-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-gray-200"
           >
             Derniers bulletins
           </Link>
           {canWrite && <GeneratePayrollsButton />}
           <Link
             href="/cabinet/personnel/assurances"
-            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-blue-200/80 border-t-blue-500 bg-blue-100 px-3 py-2 text-center text-[10px] font-semibold text-blue-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-blue-200"
+            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-blue-200/80 border-t-blue-500 bg-blue-100 px-4 py-2.5 text-center text-xs font-semibold text-blue-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-blue-200"
           >
             Assurance et Prises en Charges
           </Link>
           <Link
             href="/cabinet/personnel/conges"
-            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-amber-200/80 border-t-amber-500 bg-amber-100 px-3 py-2 text-center text-[10px] font-semibold text-amber-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-amber-200"
+            className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-amber-200/80 border-t-amber-500 bg-amber-100 px-4 py-2.5 text-center text-xs font-semibold text-amber-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-amber-200"
           >
             Congés & Absences
           </Link>

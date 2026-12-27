@@ -55,7 +55,7 @@ export default async function NewChargePage() {
     prisma.chargeCategory.findMany({
       where: { isActive: true },
       orderBy: { ordre: "asc" },
-      select: { id: true, code: true, label: true, accountCode: true },
+      select: { id: true, code: true, label: true, accountCode: true, immobilisationAccountCode: true },
     }),
     prisma.tvaRate.findMany({
       where: { isActive: true },

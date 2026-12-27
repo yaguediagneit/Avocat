@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 interface UserOption {
@@ -13,6 +13,9 @@ interface UserOption {
 
 export default function NewEmployeePage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const retourParam = searchParams.get("retour");
+  const retour = retourParam && retourParam.startsWith("/cabinet/") ? retourParam : "/cabinet/personnel";
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [users, setUsers] = useState<UserOption[]>([]);
@@ -107,7 +110,7 @@ export default function NewEmployeePage() {
 
     setLoading(false);
     if (res.ok) {
-      router.push("/cabinet/personnel");
+      router.push(retour);
       router.refresh();
     } else {
       const data = await res.json().catch(() => ({}));
@@ -119,7 +122,7 @@ export default function NewEmployeePage() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold">Nouvel employé</h1>
-        <Link href="/cabinet/personnel" className="text-sm text-cabinet-700 hover:underline">
+        <Link href={retour} className="text-sm text-cabinet-700 hover:underline">
           ← Retour
         </Link>
       </div>

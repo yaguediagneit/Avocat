@@ -16,6 +16,7 @@ interface Category {
   code: string;
   label: string;
   accountCode: string | null;
+  immobilisationAccountCode?: string | null;
 }
 
 interface TvaRate {
@@ -472,12 +473,31 @@ export function ChargeForm({
             <select
               className="input w-full"
               value={form.categoryId}
-              onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+              onChange={(e) => {
+                const categoryId = e.target.value;
+                const cat = categories.find((c) => c.id === categoryId);
+                setForm({ ...form, categoryId });
+                // Catégorie d'immobilisation : pré-coche la section amortissement
+                // et pré-sélectionne le compte de classe 2 associé.
+                if (cat?.immobilisationAccountCode) {
+                  const known = immoAccounts.some((a) => a.accountCode === cat.immobilisationAccountCode);
+                  setImmo((prev) => ({
+                    ...prev,
+                    enabled: true,
+                    accountCode: known ? cat.immobilisationAccountCode! : prev.accountCode,
+                  }));
+                }
+              }}
               required
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.label} {c.accountCode ? `(${c.accountCode})` : ""}
+                  {c.label}
+                  {c.immobilisationAccountCode
+                    ? ` — immobilisation ${c.immobilisationAccountCode}`
+                    : c.accountCode
+                    ? ` (${c.accountCode})`
+                    : ""}
                 </option>
               ))}
             </select>

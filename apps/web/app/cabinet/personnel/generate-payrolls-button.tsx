@@ -54,7 +54,7 @@ export function GeneratePayrollsButton() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-yellow-200/80 border-t-yellow-500 bg-yellow-100 px-3 py-2 text-center text-[10px] font-semibold text-yellow-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-yellow-200"
+        className="relative flex w-auto items-center justify-center whitespace-nowrap rounded-t-xl border border-b-transparent border-yellow-200/80 border-t-yellow-500 bg-yellow-100 px-4 py-2.5 text-center text-xs font-semibold text-yellow-900 shadow-[0_-6px_16px_-8px_rgba(15,27,46,0.25)] transition hover:bg-yellow-200"
       >
         Générer bulletins du mois
       </button>

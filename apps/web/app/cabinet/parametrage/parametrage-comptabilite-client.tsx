@@ -216,7 +216,8 @@ export function ParametrageComptabiliteClient({
   const chargeFields = [
     { key: "code", label: "Code", required: true },
     { key: "label", label: "Libellé", required: true },
-    { key: "accountCode", label: "Compte Syscohada" },
+    { key: "accountCode", label: "Compte charge (6xx)" },
+    { key: "immobilisationAccountCode", label: "Compte immobilisation (2xx)" },
     { key: "description", label: "Description" },
     { key: "ordre", label: "Ordre", type: "number" },
     { key: "isActive", label: "Actif", type: "checkbox" },
