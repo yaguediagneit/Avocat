@@ -51,11 +51,12 @@ const NAV_GROUPS: NavGroupDef[] = [
       { href: "/cabinet/clients", label: "Clients", permission: { resource: "clients", action: "read" } },
       { href: "/cabinet/missions", label: "Missions", permission: { resource: "missions", action: "read" } },
       { href: "/cabinet/documents", label: "Documents", permission: { resource: "documents", action: "read" } },
+      { href: "/cabinet/recherche-juridique", label: "Recherche juridique", permission: null },
     ],
   },
   {
     id: "personnel",
-    label: "Personnel",
+    label: "RH",
     icon: "personnel",
     items: [
       { href: "/cabinet/personnel", label: "Employés & Paie", exact: true, permission: { resource: "comptabilite", action: "read" } },
@@ -66,7 +67,7 @@ const NAV_GROUPS: NavGroupDef[] = [
   },
   {
     id: "comptabilite",
-    label: "Comptabilité",
+    label: "COMPTA",
     icon: "💰",
     items: [
       { href: "/cabinet/comptabilite", label: "Pilotage", exact: true, permission: { resource: "comptabilite", action: "read" } },
@@ -86,7 +87,7 @@ const NAV_GROUPS: NavGroupDef[] = [
   },
   {
     id: "administration",
-    label: "Administration",
+    label: "ADMIN",
     icon: "🏢",
     items: [
       { href: "/cabinet/administration/demandes", label: "Demandes clients" },

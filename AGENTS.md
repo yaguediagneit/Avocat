@@ -419,3 +419,82 @@
   `tenants/{tenantId}/ged/...`), sha256, limite 10 Mo, pdf/doc/xls/images.
 - Le client Prisma tenant doit être régénéré après ajout des modèles
   (`npm run db:generate:tenant`) puis `node scripts/push-tenant-schema.js` sur chaque tenant.
+
+## Corpus juridique (recherche de textes)
+- `LegalDocument` + `LegalDocumentRelation` vivent dans le **schéma public**
+  (`prisma/schema/public.prisma`, tables `legal_documents` / `legal_document_relations`),
+  partagés entre tous les cabinets — `db push` du schéma public suffit, pas de migration tenant.
+- Taxonomie et labels dans `lib/legal-shared.ts` (importable côté client) ;
+  `lib/legal.ts` ré-exporte + ajoute zod (`legalDocumentInputSchema`,
+  `legalImportSchema`), `legalSearchWhere` (chaque mot de `q` doit matcher un champ :
+  titre/numero/resume/texte/juridiction/matiere ; filtres type/source/juridiction/
+  matiere/statut + bornes `du`/`au` sur publication OU adoption), `legalFacets`,
+  `resolveLegalRelations` (cible par targetId > externalId > numero+titre).
+- API cabinet (lecture, tout utilisateur non client) : `GET /api/legal/documents`
+  (q + filtres + pagination + facettes) et `GET /api/legal/documents/[id]`.
+- API superadmin (corpus) : `GET/POST /api/superadmin/legal/documents`,
+  `GET/PATCH/DELETE .../[id]` (PATCH accepte `relations[]` = remplacement complet),
+  `POST .../import` (JSON `{documents:[…]}`, upsert par source+externalId sinon
+  source+numero+titre, max 500, relations résolues au 2e passage).
+- UI cabinet : `/cabinet/recherche-juridique` (menu « Cabinet », recherche +
+  filtres + pagination serveur) et `/cabinet/recherche-juridique/[id]`.
+- UI superadmin : `/superadmin/legal` (liste, CRUD, import JSON, éditeur de
+  relations via `RelationPicker`).
+- Sources prévues : senlii, primature, conseil-constitutionnel, cour-supreme,
+  juricaf, assemblee-nationale, jo, manuel, autre (`LEGAL_SOURCES`).
+- Ingestion SenLII : `scripts/ingest-lawsafrica.ts` passe par l'**API officielle
+  Laws.Africa Content API v3** (pas de scraping : senlii.org est derrière un
+  challenge Cloudflare). Requiert `LAWSAFRICA_API_KEY` (clé gratuite
+  platform.laws.africa) + `DATABASE_URL` ; upsert direct en base publique par
+  `source+externalId` (= expression FRBR URI), relations « modifie » recréées
+  depuis `work_amendments` via `metadata.frbrUri`. Usage :
+  `node node_modules/tsx/dist/cli.mjs scripts/ingest-lawsafrica.ts --place sn
+  [--limit N] [--since AAAA-MM-JJ] [--dry-run] [--out fichier.json] [--delay ms]`.
+  `--dry-run` produit le JSON au format de l'endpoint d'import superadmin.
+- Connecteurs officiels (scripts/ingest-*.ts, helpers partagés dans
+  `scripts/lib/legal-ingest.ts` : fetch poli + jar cookies + solveur du
+  challenge anti-robot **Anubis** de juricaf.org (PoW SHA-256), htmlToText,
+  pdfToText via pdf-parse, upsertLegalDocument, IngestWriter dry-run) :
+  - `ingest-juricaf.ts` : jurisprudence (Cour suprême, CC, TGI…). Découverte
+    via flux RSS `?format=rss` par collection (30 plus récentes chacune,
+    `--all-senegal` ou `--juridictions "…"`), pages `/arret/<SLUG>` pour le
+    texte intégral + URN:LEX + matière. **robots.txt interdit `?page=`** → pas
+    de crawl exhaustif ; rattrapage historique possible via `--urls-file`
+    (une URL /arret/ par ligne).
+  - `ingest-conseil-constitutionnel.ts` : toutes les décisions via
+    `wp-json/wp/v2/docs` (type « docs », ~156) + PDF EmbedPress → pdf-parse.
+    Les PDF anciens sont souvent des scans (texte quasi vide) : la notice
+    et le lien PDF restent utiles. Date = année seule (metadata.année).
+  - `ingest-coursupreme.ts` : PDF de `/publications/`, `/sde/`, `/audiences/`
+    (bulletins des arrêts → jurisprudence ; rapports/études/textes
+    législatifs SDE → autre/loi/decret/arrete/reglement selon le nom).
+  - `ingest-primature.ts` : pages `/publications/lois-et-reglements/<slug>`
+    découvertes depuis les hubs (codes, lois-et-decrets, constitution,
+    traités, conventions, arrêtés) — beaucoup contiennent le **texte
+    intégral** des décrets ; les PDF des codes sont des liens morts (404).
+  - `ingest-justice.ts` : Ministère de la Justice (justice.sec.gouv.sn,
+    WordPress à API REST ouverte) — médiathèque `wp-json/wp/v2/media
+    ?media_type=application` filtrée par mots-clés juridiques (~100 PDF :
+    codes pénal/travail/famille/CPC, lois, décrets, arrêtés, JO spéciaux,
+    actes uniformes OHADA, règlements CCJA/UEMOA). Titres/numéros/dates
+    déduits du nom de fichier ; scanned → notice seule.
+  - `ingest-viepublique.ts` : **API JSON ouverte** de vie-publique.sn
+    (`/api/documents?type=…&page=N&limit=100`) — le catalogue le plus
+    complet des textes sénégalais : ~1 800 `law`, ~260 `decree`, ~110
+    `ministerial_order`, circulaires, et ~4 800 `official_journal` (JO
+    entiers, très lourd — hors des types par défaut). PDF joint
+    `/docs/<file.id>/<name>.pdf` ; beaucoup sont des scans (texte vide)
+    mais les notices n°/date/titre restent recherchables. Options :
+    `--types`, `--since`, `--no-pdf` (notices seules), `--limit`.
+- Inaccessibles / non connectés : senlii.org (Cloudflare), assemblee.sn
+  (SPA sans API publique), jo.gouv.sn (hors service), biblio.ohada.org
+  (Anubis + OPAC), africanlii.org (pages documents derrière Cloudflare),
+  faolex/natlex (Cloudflare), lexenegal.sn (Cloudflare). JURICAF :
+  `--pays` moissonne aussi les collections régionales (OHADA ~1 300
+  décisions CCJA, CEDEAO, UEMOA, CEMAC — 30 plus récentes chacune via RSS).
+- Veille périodique : `scripts/ingest-corpus.ts` (npm `legal:ingest`)
+  chaîne tous les connecteurs (`--sources`, `--pays`, `--limit`,
+  `--delay`, `--dry-run` propagés ; un échec n'arrête pas les autres).
+  Planification conseillée : tâche planifiée Windows / cron hebdo, ex.
+  `node node_modules/tsx/dist/cli.mjs scripts/ingest-corpus.ts --delay 700`
+  depuis `apps/web` (Node embarqué : tools/node-v20.18.0-win-x64).

@@ -13,7 +13,8 @@
     "db:generate:tenant": "prisma generate --schema=./prisma/schema/tenant.prisma",
     "db:migrate:public": "prisma migrate dev --schema=./prisma/schema/public.prisma",
     "db:migrate:tenant": "prisma migrate dev --schema=./prisma/schema/tenant.prisma",
-    "db:seed": "tsx seed.ts"
+    "db:seed": "tsx seed.ts",
+    "legal:ingest": "tsx scripts/ingest-corpus.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.609.0",

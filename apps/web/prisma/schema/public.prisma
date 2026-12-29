@@ -63,3 +63,75 @@ model TenantKey {
 
   @@map("tenant_keys")
 }
+
+/// Corpus juridique partagé entre tous les cabinets (schéma public) :
+/// lois, décrets, arrêtés, règlements, décisions et jurisprudence.
+/// Alimenté par le superadmin (saisie manuelle ou import JSON issu du
+/// pipeline d'ingestion des sources officielles : SenLII, Primature,
+/// Conseil constitutionnel, Cour suprême, JURICAF, Assemblée nationale).
+model LegalDocument {
+  id              String    @id @default(uuid())
+  /// constitution | loi | decret | arrete | reglement | circulaire |
+  /// decision | jurisprudence | autre
+  type            String
+  /// Référence officielle : « 2001-03 », « 10/C/2026 », numéro NOR…
+  numero          String?
+  titre           String
+  /// Résumé / notice (indexé par la recherche).
+  resume          String?   @db.Text
+  /// Texte intégral du document.
+  texte           String?   @db.Text
+  /// Juridiction ou autorité émettrice : « Sénégal », « Conseil
+  /// constitutionnel », « Cour suprême », juridiction de première instance…
+  juridiction     String?
+  /// Matière : civil | commercial | social | penal | administratif |
+  /// fiscal | constitutionnel | electoral | autre
+  matiere         String?
+  /// Code de la source : voir LEGAL_SOURCES de lib/legal.ts
+  /// (senlii, primature, conseil-constitutionnel, cour-supreme,
+  /// juricaf, assemblee-nationale, jo, autre).
+  source          String    @default("autre")
+  /// Identifiant du document côté source (slug SenLII, ECLI, URL…).
+  externalId      String?
+  sourceUrl       String?
+  /// en_vigueur | modifie | abroge | remplace | inconnu
+  statut          String    @default("inconnu")
+  langue          String    @default("fr")
+  dateAdoption    DateTime?
+  datePublication DateTime?
+  /// Mots-clés complémentaires (JSON : tableau de chaînes).
+  tags            Json?     @default("[]")
+  actif           Boolean   @default(true)
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  relationsFrom LegalDocumentRelation[] @relation("RelationsSortantes")
+  relationsTo   LegalDocumentRelation[] @relation("RelationsEntrantes")
+
+  @@unique([source, externalId])
+  @@index([type])
+  @@index([matiere])
+  @@index([statut])
+  @@index([datePublication])
+  @@index([titre])
+  @@map("legal_documents")
+}
+
+/// Lien entre deux textes du corpus : le document « documentId » a une
+/// relation de `type` vers « relatedId »
+/// (modifie | abroge | cite | remplace | interpretation).
+model LegalDocumentRelation {
+  id         String   @id @default(uuid())
+  documentId String
+  document   LegalDocument @relation("RelationsSortantes", fields: [documentId], references: [id], onDelete: Cascade)
+  relatedId  String
+  related    LegalDocument @relation("RelationsEntrantes", fields: [relatedId], references: [id], onDelete: Cascade)
+  type       String
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@unique([documentId, relatedId, type])
+  @@index([relatedId])
+  @@map("legal_document_relations")
+}
