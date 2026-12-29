@@ -32,3 +32,4 @@ dist2/
 tmp-*
 tsc-out.txt
 ~$*
+*.traineddata

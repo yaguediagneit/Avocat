@@ -492,6 +492,15 @@
   faolex/natlex (Cloudflare), lexenegal.sn (Cloudflare). JURICAF :
   `--pays` moissonne aussi les collections régionales (OHADA ~1 300
   décisions CCJA, CEDEAO, UEMOA, CEMAC — 30 plus récentes chacune via RSS).
+- OCR du corpus : `scripts/ocr-legal.ts` retraite les PDF dont le texte
+  extrait est vide (scans) ou corrompu (polices à table d'encodage
+  cassée → « entré& », « arti~le », « m1se »). Rendu pdfjs-dist →
+  canvas → tesseract.js (fra). **Important** : `createCanvas` doit
+  venir de `pdfjs-dist/node_modules/@napi-rs/canvas` (createRequire
+  sur le chemin de pdf.mjs) — la version racine a des classes
+  Path2D différentes (InvalidArg/segfault). Options : `--id`,
+  `--source`, `--garbled` (heuristique & ~ · §), `--limit`,
+  `--max-pages`, `--dry-run`. Idempotent (metadata.ocr=true).
 - Veille périodique : `scripts/ingest-corpus.ts` (npm `legal:ingest`)
   chaîne tous les connecteurs (`--sources`, `--pays`, `--limit`,
   `--delay`, `--dry-run` propagés ; un échec n'arrête pas les autres).
