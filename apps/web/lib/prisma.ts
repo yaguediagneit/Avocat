@@ -2,7 +2,16 @@ import { headers } from "next/headers";
 import { PrismaClient as TenantPrismaClient } from "@prisma/client";
 import { PrismaClient as PublicPrismaClient } from "@/prisma/generated/public";
 
-function withConnectionLimit(url: string | undefined, limit = 1): string | undefined {
+/// Taille du pool par client Prisma. Les pages à requêtes parallèles
+/// (recherche juridique : count + findMany + facettes en Promise.all)
+/// exigent plus d'une connexion — sinon timeout du pool (10 s).
+/// Surchargeable via DATABASE_CONNECTION_LIMIT.
+function poolLimit(): number {
+  const n = parseInt(process.env.DATABASE_CONNECTION_LIMIT || "", 10);
+  return Number.isFinite(n) && n > 0 ? n : 5;
+}
+
+function withConnectionLimit(url: string | undefined, limit = poolLimit()): string | undefined {
   if (!url) return url;
   if (url.includes("connection_limit")) return url;
   const separator = url.includes("?") ? "&" : "?";
