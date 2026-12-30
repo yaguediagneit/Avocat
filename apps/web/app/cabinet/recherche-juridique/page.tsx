@@ -8,7 +8,6 @@ import {
   LEGAL_STATUT_LABELS,
   LEGAL_SOURCES,
 } from "@/lib/legal";
-import { SearchInput } from "@/components/search-input";
 import { LegalFilters } from "./legal-filters";
 
 export const dynamic = "force-dynamic";
@@ -137,24 +136,19 @@ export default async function RechercheJuridiquePage({
         </p>
       </div>
 
-      <div className="space-y-3">
-        <SearchInput
-          placeholder="Rechercher un texte, une référence, un article… (ex. « divorce », « 2001-03 », « bail »)"
-        />
-        <LegalFilters
-          q={q}
-          values={{
-            type: searchParams.type || "",
-            source: searchParams.source || "",
-            juridiction: searchParams.juridiction || "",
-            matiere: searchParams.matiere || "",
-            statut: searchParams.statut || "",
-            du: searchParams.du || "",
-            au: searchParams.au || "",
-          }}
-          options={facetOptions}
-        />
-      </div>
+      <LegalFilters
+        q={q}
+        values={{
+          type: searchParams.type || "",
+          source: searchParams.source || "",
+          juridiction: searchParams.juridiction || "",
+          matiere: searchParams.matiere || "",
+          statut: searchParams.statut || "",
+          du: searchParams.du || "",
+          au: searchParams.au || "",
+        }}
+        options={facetOptions}
+      />
 
       <p className="text-sm text-gray-500">
         {total} résultat{total > 1 ? "s" : ""}
