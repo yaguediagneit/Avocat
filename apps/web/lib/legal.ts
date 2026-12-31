@@ -272,7 +272,34 @@ export async function legalSearchFts(
     LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
   `;
 
-  const rows = await prisma.$queryRawUnsafe<Record<string, any>[]>(sql, ...params);
+  let rows: Record<string, any>[];
+  try {
+    rows = await prisma.$queryRawUnsafe<Record<string, any>[]>(sql, ...params);
+  } catch (e) {
+    // Fenêtre de migration : search_vector / immutable_unaccent pas
+    // encore créés (legal-indexes.sql tourne en arrière-plan au boot).
+    // Repli sur la recherche ILIKE/trigramme plutôt qu'une erreur 500.
+    console.warn("legalSearchFts: repli sans FTS —", (e as Error).message?.slice(0, 200));
+    const whereFb = legalSearchWhere({
+      q: p.q, type: p.type, source: p.source, juridiction: p.juridiction,
+      matiere: p.matiere, statut: p.statut, du: p.du, au: p.au,
+    }) as never;
+    const [items, total] = await Promise.all([
+      prisma.legalDocument.findMany({
+        where: whereFb,
+        orderBy: [{ datePublication: { sort: "desc", nulls: "last" } }, { titre: "asc" }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: {
+          id: true, type: true, numero: true, titre: true, resume: true,
+          juridiction: true, matiere: true, source: true, sourceUrl: true,
+          statut: true, dateAdoption: true, datePublication: true, tags: true,
+        },
+      }),
+      prisma.legalDocument.count({ where: whereFb }),
+    ]);
+    return { items: items as LegalFtsItem[], total };
+  }
   const total = rows.length ? Number(rows[0].total) : 0;
   return {
     total,
