@@ -486,6 +486,12 @@
     `/docs/<file.id>/<name>.pdf` ; beaucoup sont des scans (texte vide)
     mais les notices n°/date/titre restent recherchables. Options :
     `--types`, `--since`, `--no-pdf` (notices seules), `--limit`.
+  - `ingest-manual.ts` : PDF « hors catalogue » listés en dur
+    (`ENTRIES` en tête de fichier — URL, métadonnées, `updateId`
+    pour enrichir un doc existant, `clean` pour césures/page markers).
+    Les scans sont stockés `texte=null` + `metadata.ocrNeeded` puis
+    repris par `ocr-legal.ts --id`. Sources dédiées ajoutées :
+    `cners` (CNERS), `praxis-fwa` (Praxis FWA).
 - Inaccessibles / non connectés : senlii.org (Cloudflare), assemblee.sn
   (SPA sans API publique), jo.gouv.sn (hors service), biblio.ohada.org
   (Anubis + OPAC), africanlii.org (pages documents derrière Cloudflare),
@@ -501,6 +507,17 @@
   Path2D différentes (InvalidArg/segfault). Options : `--id`,
   `--source`, `--garbled` (heuristique & ~ · §), `--limit`,
   `--max-pages`, `--dry-run`. Idempotent (metadata.ocr=true).
+- Recherche plein texte : `legalSearchFts` (lib/legal.ts) utilisée par la
+  page et `/api/legal/documents` dès qu'un `q` est présent. Colonne
+  `search_vector` tsvector **générée** (unaccent + stemming 'french',
+  poids titre A / resume B / texte C / métadonnées D) déclarée
+  `Unsupported("tsvector") @map("search_vector")` dans le schéma et
+  créée par `scripts/legal-indexes.sql` (bloc DO : ne recrée que si non
+  générée — db push la crée vide sur les nouvelles bases). Requêtes :
+  `websearch_to_tsquery` (ET entre mots, "phrases", -exclusions) +
+  repli ILIKE/trigramme pour fautes de frappe, tri par `ts_rank` +
+  similarité. **Ne pas** remonter `texte` dans un ts_rank calculé à la
+  volée (coût >10 s) — la colonne stockée est faite pour ça.
 - Veille périodique : `scripts/ingest-corpus.ts` (npm `legal:ingest`)
   chaîne tous les connecteurs (`--sources`, `--pays`, `--limit`,
   `--delay`, `--dry-run` propagés ; un échec n'arrête pas les autres).

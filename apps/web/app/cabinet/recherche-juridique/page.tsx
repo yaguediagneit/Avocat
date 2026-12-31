@@ -3,6 +3,7 @@ import { publicPrisma } from "@/lib/prisma";
 import {
   legalFacets,
   legalSearchWhere,
+  legalSearchFts,
   LEGAL_TYPE_LABELS,
   LEGAL_MATIERE_LABELS,
   LEGAL_STATUT_LABELS,
@@ -50,7 +51,10 @@ export default async function RechercheJuridiquePage({
   const q = (searchParams.q || "").trim();
   const page = Math.max(1, parseInt(searchParams.page || "1", 10) || 1);
 
-  const where = legalSearchWhere({
+  // Avec un terme de recherche : full-text PostgreSQL (racinisation
+  // française, insensible aux accents, classé par pertinence).
+  // Sans : listing filtré simple trié par date.
+  const searchParamsForFts = {
     q: q || undefined,
     type: searchParams.type || undefined,
     source: searchParams.source || undefined,
@@ -59,34 +63,47 @@ export default async function RechercheJuridiquePage({
     statut: searchParams.statut || undefined,
     du: searchParams.du || undefined,
     au: searchParams.au || undefined,
-  });
+    page,
+    pageSize: PAGE_SIZE,
+  };
 
-  const [total, items, facets] = await Promise.all([
-    publicPrisma.legalDocument.count({ where: where as never }),
-    publicPrisma.legalDocument.findMany({
-      where: where as never,
-      orderBy: [
-        { datePublication: { sort: "desc", nulls: "last" } },
-        { titre: "asc" },
-      ],
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      select: {
-        id: true,
-        type: true,
-        numero: true,
-        titre: true,
-        resume: true,
-        juridiction: true,
-        matiere: true,
-        source: true,
-        statut: true,
-        dateAdoption: true,
-        datePublication: true,
-      },
-    }),
+  const [result, facets] = await Promise.all([
+    q
+      ? legalSearchFts(publicPrisma, searchParamsForFts)
+      : publicPrisma
+          .legalDocument
+          .findMany({
+            where: legalSearchWhere(searchParamsForFts) as never,
+            orderBy: [
+              { datePublication: { sort: "desc", nulls: "last" } },
+              { titre: "asc" },
+            ],
+            skip: (page - 1) * PAGE_SIZE,
+            take: PAGE_SIZE,
+            select: {
+              id: true,
+              type: true,
+              numero: true,
+              titre: true,
+              resume: true,
+              juridiction: true,
+              matiere: true,
+              source: true,
+              statut: true,
+              dateAdoption: true,
+              datePublication: true,
+            },
+          })
+          .then(async (rows) => ({
+            items: rows,
+            total: await publicPrisma.legalDocument.count({
+              where: legalSearchWhere(searchParamsForFts) as never,
+            }),
+          })),
     legalFacets(publicPrisma, q || undefined),
   ]);
+  const items = result.items;
+  const total = result.total;
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const current = Math.min(page, pageCount);

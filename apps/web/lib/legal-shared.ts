@@ -35,6 +35,8 @@ export const LEGAL_SOURCES: Record<string, { nom: string; url?: string }> = {
   "assemblee-nationale": { nom: "Assemblée nationale", url: "https://www.assemblee-nationale.sn" },
   justice: { nom: "Ministère de la Justice", url: "https://justice.sec.gouv.sn" },
   "vie-publique": { nom: "Vie-Publique.sn", url: "https://www.vie-publique.sn" },
+  cners: { nom: "CNERS", url: "https://www.cners.sn" },
+  "praxis-fwa": { nom: "Praxis FWA", url: "https://www.praxis-fwa.com" },
   jo: { nom: "Journal officiel", url: "https://jo.gouv.sn" },
   manuel: { nom: "Corpus manuel" },
   autre: { nom: "Autre" },

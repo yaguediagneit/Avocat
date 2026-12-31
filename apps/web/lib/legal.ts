@@ -144,6 +144,128 @@ export function legalSearchWhere(p: LegalSearchParams): Record<string, unknown> 
   return where;
 }
 
+/* ------------------------------------------------------------------ */
+/* Recherche plein texte (PostgreSQL FTS)                              */
+/* ------------------------------------------------------------------ */
+
+/// Colonne tsvector stockée, générée par scripts/legal-indexes.sql
+/// (pondération titre A / resume B / texte C / métadonnées D,
+/// unaccent + stemming 'french'). Persistée → le WHERE et le
+/// ts_rank la lisent sans réévaluer to_tsvector sur `texte`.
+const FTS_COLUMN = "search_vector";
+
+export interface LegalFtsItem {
+  id: string;
+  type: string;
+  numero: string | null;
+  titre: string;
+  resume: string | null;
+  juridiction: string | null;
+  matiere: string | null;
+  source: string;
+  sourceUrl: string | null;
+  statut: string;
+  dateAdoption: Date | null;
+  datePublication: Date | null;
+  tags: unknown;
+}
+
+export interface LegalFtsResult {
+  items: LegalFtsItem[];
+  total: number;
+}
+
+/// Échappe % et _ pour un usage dans un motif ILIKE.
+function escapeLike(s: string): string {
+  return s.replace(/[\\%_]/g, (m) => `\\${m}`);
+}
+
+/// Recherche plein texte « intelligente » :
+///   - websearch_to_tsquery('french') : ET entre les mots, racinisation
+///     (« divorcé » trouve « divorce »), insensible aux accents
+///     (« penal » trouve « pénal »), supporte "phrases" et -exclusions ;
+///   - repli ILIKE/trigramme sur titre/numéro pour les requêtes courtes
+///     ou mal orthographiées (le score FTS reste prioritaire au tri) ;
+///   - résultats classés par ts_rank + similarité titre, puis date.
+export async function legalSearchFts(
+  prisma: PublicPrismaClient,
+  p: LegalSearchParams & { page?: number; pageSize?: number }
+): Promise<LegalFtsResult> {
+  const page = Math.max(1, p.page || 1);
+  const pageSize = Math.min(100, Math.max(1, p.pageSize || 20));
+  const q = (p.q || "").trim();
+
+  const params: unknown[] = [];
+  const bind = (v: unknown) => {
+    params.push(v);
+    return `$${params.length}`;
+  };
+  const where: string[] = ["actif"];
+
+  if (p.type) where.push(`type = ${bind(p.type)}`);
+  if (p.source) where.push(`source = ${bind(p.source)}`);
+  if (p.juridiction) where.push(`juridiction = ${bind(p.juridiction)}`);
+  if (p.matiere) where.push(`matiere = ${bind(p.matiere)}`);
+  if (p.statut) where.push(`statut = ${bind(p.statut)}`);
+
+  const du = parseDateParam(p.du);
+  const au = parseDateParam(p.au);
+  if (du || au) {
+    const auNext = au ? new Date(au.getTime() + 86400000) : null;
+    const dateCond = (col: string) => {
+      const parts: string[] = [];
+      if (du) parts.push(`${col} >= ${bind(du)}`);
+      if (auNext) parts.push(`${col} < ${bind(auNext)}`);
+      return parts.length ? `(${parts.join(" AND ")})` : "true";
+    };
+    where.push(`(${dateCond('"datePublication"')} OR ${dateCond('"dateAdoption"')})`);
+  }
+
+  let matchSql = "true";
+  let rankSql = "0::float";
+  let orderSql = `"datePublication" DESC NULLS LAST, titre ASC`;
+
+  if (q) {
+    const qi = bind(q);
+    const tsq = `websearch_to_tsquery('french', immutable_unaccent(${qi}))`;
+    // Repli lexical : sous-chaîne exacte (titre/numéro) + similarité
+    // trigramme — uniquement pour les requêtes assez longues pour
+    // éviter qu'un « a » ne ramène tout le corpus.
+    const likeFallback =
+      q.length >= 3
+        ? ` OR titre ILIKE '%' || ${bind(escapeLike(q))} || '%' ESCAPE '\\'
+           OR numero ILIKE '%' || ${bind(escapeLike(q))} || '%' ESCAPE '\\'
+           OR (length(${qi}) >= 4 AND titre % ${qi})`
+        : "";
+    matchSql = `(${FTS_COLUMN} @@ ${tsq}${likeFallback})`;
+    rankSql = `(
+      ts_rank(${FTS_COLUMN}, ${tsq})
+      + CASE WHEN titre ILIKE '%' || ${bind(escapeLike(q))} || '%' ESCAPE '\\' THEN 0.4 ELSE 0 END
+      + CASE WHEN numero ILIKE '%' || ${bind(escapeLike(q))} || '%' ESCAPE '\\' THEN 0.6 ELSE 0 END
+      + similarity(lower(titre), lower(${qi})) * 0.3
+    )`;
+    orderSql = `rank DESC, "datePublication" DESC NULLS LAST, titre ASC`;
+  }
+
+  const sql = `
+    SELECT id, type, numero, titre, resume, juridiction, matiere, source,
+           sourceUrl, statut, "dateAdoption", "datePublication", tags,
+           count(*) OVER () AS total,
+           ${rankSql} AS rank
+    FROM legal_documents
+    WHERE ${where.join(" AND ")} AND ${matchSql}
+    ORDER BY ${orderSql}
+    LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
+  `;
+
+  const rows = await prisma.$queryRawUnsafe<Record<string, any>[]>(sql, ...params);
+  const total = rows.length ? Number(rows[0].total) : 0;
+  return {
+    total,
+    items: rows.map(({ total: _t, rank: _r, ...d }) => d as LegalFtsItem),
+  };
+}
+
 /// Facettes (valeurs distinctes + comptages) pour les listes déroulantes,
 /// calculées sur le corpus actif en ne retenant que le filtre texte `q`
 /// pour que les options restent disponibles pendant le filtrage.
