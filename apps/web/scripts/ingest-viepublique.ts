@@ -46,6 +46,8 @@ const TYPE_MAP: Record<string, string> = {
   circular: "circulaire",
   official_journal: "autre",
   treaty: "reglement",
+  /// Collection « codes » consolidés (CPP, protection des données…).
+  code: "autre",
 };
 
 const writer = new IngestWriter(DRY_RUN, OUT);

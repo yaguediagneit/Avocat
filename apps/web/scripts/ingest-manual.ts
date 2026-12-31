@@ -299,6 +299,58 @@ const ENTRIES: ManualEntry[] = [
     dateAdoption: "2017-07-13",
     tags: ["vie-publique", "code", "presse", "medias"],
   },
+  {
+    // Code de procédure pénale consolidé (doc 7945, type « code ») —
+    // absent du corpus : seules les lois modificatives y figuraient.
+    url: "https://www.vie-publique.sn/docs/86d88dc3-100a-46b0-949a-d4d9cb234c53/code-de-procedure-penale-senegal-7945.pdf",
+    source: "vie-publique",
+    externalId: "vp-7945",
+    titre: "Code de procédure pénale",
+    type: "autre",
+    numero: "65-61",
+    resume:
+      "Code de procédure pénale du Sénégal (loi n° 65-61 du 21 juillet 1965), édition consolidée actualisée. Garde à vue, instruction, juridictions pénales, voies de recours.",
+    juridiction: "Sénégal — Ministère de la Justice",
+    matiere: "penal",
+    statut: "modifie",
+    dateAdoption: "1965-07-21",
+    tags: ["vie-publique", "code", "procedure-penale"],
+  },
+  {
+    // Loi n° 2008-12 protection des données personnelles
+    // (doc 438, type « code »).
+    url: "https://www.vie-publique.sn/docs/b1d86a17-d452-4546-a8a4-3fff87c1b05a/Loi%20n%C2%B0%202008-12%20du%2025%20janvier%202008%20protection%20donn%C3%A9es%20personelles.pdf",
+    source: "vie-publique",
+    externalId: "vp-438",
+    titre: "Loi n° 2008-12 du 25 janvier 2008 relative à la protection des données à caractère personnel",
+    type: "loi",
+    numero: "2008-12",
+    resume:
+      "Loi sénégalaise relative à la protection des données à caractère personnel : consentement, droits des personnes, obligations des responsables de traitement, sanctions. Complète la loi n° 2008-11 sur la cybercriminalité.",
+    juridiction: "Sénégal",
+    matiere: "autre",
+    statut: "en_vigueur",
+    dateAdoption: "2008-01-25",
+    tags: ["vie-publique", "donnees-personnelles", "vie-privee", "numerique"],
+  },
+  {
+    // Loi 1981-21 (loyer illicite) : le texte stocké ne contient que
+    // des en-têtes de pages — le PDF est un scan 19 p. → OCR requis.
+    url: "https://www.vie-publique.sn/docs/6606eb1f-f208-4dc1-85be-612e18e1e6e5/loi-n-1981-21-du-25-juin-1981-reprimant-la-hausse-illicite-du-loyer-des-locaux-a-usage-d-habitation-6140.pdf",
+    source: "vie-publique",
+    updateId: "484b537b-c9fc-49c5-9d93-3e55894122e5",
+    titre: "Loi n° 1981-21 du 25 juin 1981 réprimant la hausse illicite du loyer des locaux à usage d'habitation",
+    type: "loi",
+    numero: "1981-21",
+    resume:
+      "Loi réprimant la hausse illicite du loyer des locaux à usage d'habitation — encadre les augmentations de loyer et les rapports locatifs au Sénégal.",
+    juridiction: "Sénégal",
+    matiere: "civil",
+    statut: "en_vigueur",
+    dateAdoption: "1981-06-25",
+    tags: ["vie-publique", "baux", "logement", "loyer"],
+    forceOcr: true,
+  },
 ];
 
 async function main() {
