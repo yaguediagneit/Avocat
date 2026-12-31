@@ -488,7 +488,8 @@
     `--types`, `--since`, `--no-pdf` (notices seules), `--limit`.
   - `ingest-manual.ts` : PDF « hors catalogue » listés en dur
     (`ENTRIES` en tête de fichier — URL, métadonnées, `updateId`
-    pour enrichir un doc existant, `clean` pour césures/page markers).
+    pour enrichir un doc existant, `clean` pour césures/page markers,
+    `forceOcr` pour les scans avec une fine couche texte parasite).
     Les scans sont stockés `texte=null` + `metadata.ocrNeeded` puis
     repris par `ocr-legal.ts --id`. Sources dédiées ajoutées :
     `cners` (CNERS), `praxis-fwa` (Praxis FWA).
@@ -505,12 +506,15 @@
   venir de `pdfjs-dist/node_modules/@napi-rs/canvas` (createRequire
   sur le chemin de pdf.mjs) — la version racine a des classes
   Path2D différentes (InvalidArg/segfault). Options : `--id`,
-  `--source`, `--garbled` (heuristique & ~ · §), `--limit`,
-  `--max-pages`, `--dry-run`. Idempotent (metadata.ocr=true).
+  `--source`, `--garbled` (heuristique & ~ · §), `--force` (re-OCR
+  même si du texte existe, ex. en-têtes de pages seuls), `--workers N`
+  (pages OCRisées en parallèle — ~4 workers divise le temps par ~4),
+  `--limit`, `--max-pages`, `--dry-run`. Idempotent (metadata.ocr=true).
 - Recherche plein texte : `legalSearchFts` (lib/legal.ts) utilisée par la
   page et `/api/legal/documents` dès qu'un `q` est présent. Colonne
   `search_vector` tsvector **générée** (unaccent + stemming 'french',
-  poids titre A / resume B / texte C / métadonnées D) déclarée
+  poids titre A / resume B / texte C — métadonnées facettées exclues
+  pour que chaque résultat contienne les termes) déclarée
   `Unsupported("tsvector") @map("search_vector")` dans le schéma et
   créée par `scripts/legal-indexes.sql` (bloc DO : ne recrée que si non
   générée — db push la crée vide sur les nouvelles bases). Requêtes :

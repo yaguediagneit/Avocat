@@ -38,6 +38,10 @@ interface ManualEntry {
   tags?: string[];
   /// Nettoyage du texte extrait (ex. césures de fin de ligne).
   clean?: (t: string) => string;
+  /// Force le statut « scan » même si pdfToText remonte quelques
+  /// caractères (ex. en-têtes de pages isolés sur un document de
+  /// plusieurs centaines de pages) → texte=null + OCR requis.
+  forceOcr?: boolean;
 }
 
 const stripPageMarkers = (t: string) =>
@@ -77,6 +81,7 @@ const ENTRIES: ManualEntry[] = [
     updateId: "da897e5c-e1a3-4677-be64-078d87abe921",
     titre: "CODE PÉNAL",
     type: "loi",
+    numero: "65-60",
     resume:
       "Code pénal du Sénégal (loi n° 65-60 du 21 juillet 1965, modifiée notamment par la loi n° 2016-29). Texte intégral.",
     juridiction: "Sénégal — Primature",
@@ -139,27 +144,109 @@ const ENTRIES: ManualEntry[] = [
     clean: (t) => dehyphenate(stripPageMarkers(t)),
   },
   {
-    // Scan sans couche texte : on remplace le texte corrompu du
-    // document vie-publique existant (vp-6425) et on le ré-OCRise
-    // depuis ce PDF via scripts/ocr-legal.ts --id <uuid>.
+    // Le slug vie-publique (vp-6425) est trompeur : le PDF contient
+    // la loi n° 2023-21 du 29 décembre 2023, qui abroge la loi
+    // n° 2009-23 du 8 juillet 2009. Scan sans couche texte : texte
+    // OCRisé via scripts/ocr-legal.ts --id <uuid>.
     url: "https://www.vie-publique.sn/docs/ce23ee17-0972-4f38-bbe9-a5391b4a7b84/code-construction-senegal.pdf",
     source: "vie-publique",
     updateId: "f2b242be-8382-44c2-8306-0f8e040a267e",
-    titre: "Loi n°2009-23 portant Code de la Construction",
+    titre: "Loi n°2023-21 du 29 décembre 2023 portant Code de la Construction",
     type: "loi",
-    numero: "2009-23",
+    numero: "2023-21",
     resume:
-      "Code de la construction du Sénégal (loi n° 2009-23). Scan officialisé — texte OCRisé.",
+      "Code de la construction du Sénégal — loi n° 2023-21 du 29 décembre 2023, abrogeant la loi n° 2009-23 du 8 juillet 2009. Texte OCRisé.",
     juridiction: "Sénégal — Vie-Publique.sn",
     matiere: "administratif",
     statut: "en_vigueur",
+    dateAdoption: "2023-12-29",
     tags: ["vie-publique", "code", "construction"],
+  },
+  {
+    // Code général des Impôts consolidé « CGI-2025 » (collection
+    // type=code de vie-publique.sn, doc 14620).
+    url: "https://www.vie-publique.sn/docs/1d058251-97a1-4900-bade-27fe3af62dab/CGI-2025.pdf",
+    source: "vie-publique",
+    externalId: "vp-14620",
+    titre: "Code général des Impôts (CGI)",
+    type: "loi",
+    numero: "2012-31",
+    resume:
+      "Code général des Impôts du Sénégal — texte consolidé mis à jour janvier 2025 (loi n° 2012-31 du 31 décembre 2012). Impôts directs et indirects, droits d'enregistrement, de timbre et taxes assimilées.",
+    juridiction: "Sénégal — Direction générale des Impôts",
+    matiere: "fiscal",
+    statut: "modifie",
+    dateAdoption: "2012-12-31",
+    tags: ["vie-publique", "code", "fiscal", "impots"],
+  },
+  {
+    // Code électoral consolidé 2023 (doc 7947) — scan 176 p., OCR requis.
+    url: "https://www.vie-publique.sn/docs/60550432-af18-499e-b598-cff503cf32b6/code-electoral-2023-7947.pdf",
+    source: "vie-publique",
+    externalId: "vp-7947",
+    titre: "Code électoral (édition 2023 consolidée)",
+    type: "loi",
+    numero: "2021-35",
+    resume:
+      "Code électoral du Sénégal consolidé : loi n° 2021-35 du 23 juillet 2021 modifiée par les lois n° 2022-15 et n° 2023-16, ainsi que les décrets associés.",
+    juridiction: "Sénégal — Ministère de l'Intérieur",
+    matiere: "electoral",
+    statut: "modifie",
+    dateAdoption: "2021-07-23",
+    tags: ["vie-publique", "code", "electoral"],
+    forceOcr: true, // scan 176 p. : la couche texte ne contient que des en-têtes
+  },
+  {
+    // Code de l'urbanisme = loi n° 2023-20, publiée au JO n° 7694
+    // (doc 441, scan 44 p.) — OCR requis.
+    url: "https://www.vie-publique.sn/docs/71b0befa-738a-4e6e-8d4e-3124d492a710/JO-7694-du-17-janvier-2024.pdf",
+    source: "vie-publique",
+    externalId: "vp-441",
+    titre: "Code de l'urbanisme (loi n° 2023-20 du 29 décembre 2023)",
+    type: "loi",
+    numero: "2023-20",
+    resume:
+      "Code de l'urbanisme du Sénégal — loi n° 2023-20 du 29 décembre 2023, publiée au Journal Officiel n° 7694 du 17 janvier 2024.",
+    juridiction: "Sénégal",
+    matiere: "administratif",
+    statut: "en_vigueur",
+    dateAdoption: "2023-12-29",
+    datePublication: "2024-01-17",
+    tags: ["vie-publique", "code", "urbanisme"],
+  },
+  {
+    // Code de la sécurité sociale — version de base (doc 435).
+    // La loi modificative n° 97-05 (doc vp-7616) existe déjà dans le
+    // corpus et sera OCRisée séparément.
+    url: "https://www.vie-publique.sn/docs/9404d49a-5a8d-4d46-9446-890348bcd002/code-securite-social-senegal.pdf",
+    source: "vie-publique",
+    externalId: "vp-435",
+    titre: "Code de la sécurité sociale",
+    type: "loi",
+    numero: "73-37",
+    resume:
+      "Code de la sécurité sociale du Sénégal (loi n° 73-37 du 31 juillet 1973), modifié notamment par la loi n° 97-05 du 10 mars 1997.",
+    juridiction: "Sénégal — Ministère du Travail",
+    matiere: "social",
+    statut: "modifie",
+    dateAdoption: "1973-07-31",
+    tags: ["vie-publique", "code", "securite-sociale"],
   },
 ];
 
 async function main() {
   for (const e of ENTRIES) {
     console.log(`\n=== ${e.titre} (${e.url})`);
+    try {
+      await processEntry(e);
+    } catch (err) {
+      console.error(`    ERREUR : ${(err as Error).message} — ignorée, on continue.`);
+    }
+  }
+  await publicPrisma.$disconnect();
+}
+
+async function processEntry(e: ManualEntry) {
     const { body } = await fetchPolite(e.url, jar, { binary: true, delay: 400 });
     const buf = Buffer.isBuffer(body) ? body : Buffer.from(body as ArrayBuffer);
     let texte = await pdfToText(buf);
@@ -168,25 +255,48 @@ async function main() {
     // ne doit jamais être stocké comme « texte ».
     if (e.clean) texte = e.clean(texte);
     texte = stripPageMarkers(texte);
-    console.log(`    PDF ${(buf.length / 1024).toFixed(0)} Ko → texte ${texte.length} car.`);
+    const isScan = e.forceOcr || texte.length < 500;
+    console.log(`    PDF ${(buf.length / 1024).toFixed(0)} Ko → texte ${texte.length} car.${isScan ? " (scan)" : ""}`);
+
+    // Upsert sur un scan déjà OCRisé : on conserve le texte et les
+    // métadonnées d'OCR existants au lieu de réécrire null.
+    let preserved: { texte: string | null; metadata: unknown } | null = null;
+    if (!DRY_RUN && !e.updateId && isScan) {
+      const extId = e.externalId ?? e.url;
+      const existing = await publicPrisma.legalDocument.findFirst({
+        where: { source: e.source, externalId: extId },
+        select: { texte: true, metadata: true },
+      });
+      if ((existing?.texte?.length ?? 0) > 500) {
+        preserved = existing as { texte: string | null; metadata: unknown };
+      }
+    }
+    const keepUpsertTexte = isScan && !!preserved;
+    const preservedMeta =
+      preserved?.metadata && typeof preserved.metadata === "object"
+        ? (preserved.metadata as Record<string, unknown>)
+        : {};
 
     const meta = {
       pdfUrl: e.url,
-      ocrNeeded: texte.length < 500,
+      ocrNeeded: isScan && !keepUpsertTexte,
       ...(e.updateId ? { majManuelle: new Date().toISOString().slice(0, 10) } : {}),
     };
 
     if (DRY_RUN) {
       console.log(`    dry-run : ${texte.slice(0, 80).replace(/\n/g, " ")}…`);
-      continue;
+      return;
     }
 
     if (e.updateId) {
       // Préserve les métadonnées existantes (pdfUrl d'origine…).
       const existing = await publicPrisma.legalDocument.findUnique({
         where: { id: e.updateId },
-        select: { metadata: true },
+        select: { metadata: true, texte: true },
       });
+      // Scan : on conserve un éventuel texte OCR existant plutôt que
+      // d'écraser par null (le OCR sera relancé via ocr-legal --id).
+      const keepTexte = isScan && (existing?.texte?.length ?? 0) > 500;
       const prevMeta =
         existing?.metadata && typeof existing.metadata === "object"
           ? (existing.metadata as Record<string, unknown>)
@@ -198,7 +308,7 @@ async function main() {
           type: e.type,
           numero: e.numero ?? null,
           resume: e.resume ?? null,
-          texte: texte.length >= 500 ? texte : null,
+          ...(keepTexte ? {} : { texte: isScan ? null : texte }),
           juridiction: e.juridiction,
           matiere: e.matiere ?? null,
           statut: e.statut ?? "inconnu",
@@ -210,6 +320,7 @@ async function main() {
             ...meta,
             pdfUrlOrigine: prevMeta.pdfUrl ?? null,
             pdfUrl: e.url,
+            ocrNeeded: isScan && !keepTexte,
           },
         },
       });
@@ -220,7 +331,7 @@ async function main() {
         numero: e.numero,
         titre: e.titre,
         resume: e.resume,
-        texte: texte.length >= 500 ? texte : null,
+        texte: isScan ? (keepUpsertTexte ? preserved!.texte : null) : texte,
         juridiction: e.juridiction,
         matiere: e.matiere,
         source: e.source,
@@ -230,12 +341,10 @@ async function main() {
         dateAdoption: e.dateAdoption,
         datePublication: e.datePublication,
         tags: e.tags,
-        metadata: meta,
+        metadata: { ...preservedMeta, ...meta },
       } as LegalDocInput);
       console.log(`    upserté : ${e.source} / ${e.externalId ?? e.url}`);
     }
-  }
-  await publicPrisma.$disconnect();
 }
 
 main().catch((e) => {

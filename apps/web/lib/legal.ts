@@ -228,20 +228,34 @@ export async function legalSearchFts(
   if (q) {
     const qi = bind(q);
     const tsq = `websearch_to_tsquery('french', immutable_unaccent(${qi}))`;
-    // Repli lexical : sous-chaîne exacte (titre/numéro) + similarité
-    // trigramme — uniquement pour les requêtes assez longues pour
-    // éviter qu'un « a » ne ramène tout le corpus.
-    const likeFallback =
-      q.length >= 3
-        ? ` OR titre ILIKE '%' || ${bind(escapeLike(q))} || '%' ESCAPE '\\'
-           OR numero ILIKE '%' || ${bind(escapeLike(q))} || '%' ESCAPE '\\'
-           OR (length(${qi}) >= 4 AND titre % ${qi})`
-        : "";
-    matchSql = `(${FTS_COLUMN} @@ ${tsq}${likeFallback})`;
+    // Repli lexical pour les requêtes mal orthographiées : chaque
+    // terme (≥ 3 car.) doit apparaître en sous-chaîne (titre, résumé,
+    // numéro) ou via similarité de mot dans le titre
+    // (word_similarity > 0,3 : « construcion »/« divroce » trouvent
+    // « construction »/« divorce »). AND entre termes = même
+    // sémantique que le FTS ; OR avec le FTS = rappel maximal,
+    // le score prime au tri.
+    const terms = q
+      .split(/\s+/)
+      .map((t) => t.replace(/[^\p{L}\p{N}'-]/gu, ""))
+      .filter((t) => t.length >= 3)
+      .slice(0, 8);
+    const fuzzyFallback = terms.length
+      ? ` OR (${terms
+          .map((t) => {
+            const te = bind(escapeLike(t));
+            const tw = bind(t.toLowerCase());
+            return `((titre ILIKE '%' || ${te} || '%' ESCAPE '\\' OR resume ILIKE '%' || ${te} || '%' ESCAPE '\\' OR numero ILIKE '%' || ${te} || '%' ESCAPE '\\' OR word_similarity(${tw}, lower(titre)) > 0.3))`;
+          })
+          .join(" AND ")})`
+      : "";
+    matchSql = `(${FTS_COLUMN} @@ ${tsq}${fuzzyFallback})`;
     rankSql = `(
       ts_rank(${FTS_COLUMN}, ${tsq})
       + CASE WHEN titre ILIKE '%' || ${bind(escapeLike(q))} || '%' ESCAPE '\\' THEN 0.4 ELSE 0 END
       + CASE WHEN numero ILIKE '%' || ${bind(escapeLike(q))} || '%' ESCAPE '\\' THEN 0.6 ELSE 0 END
+      + CASE WHEN titre ~* '^code([^[:alnum:]]|$)' THEN 0.8 ELSE 0 END
+      + CASE WHEN tags::text LIKE '%"code"%' THEN 0.7 ELSE 0 END
       + similarity(lower(titre), lower(${qi})) * 0.3
     )`;
     orderSql = `rank DESC, "datePublication" DESC NULLS LAST, titre ASC`;
@@ -249,7 +263,7 @@ export async function legalSearchFts(
 
   const sql = `
     SELECT id, type, numero, titre, resume, juridiction, matiere, source,
-           sourceUrl, statut, "dateAdoption", "datePublication", tags,
+           "sourceUrl", statut, "dateAdoption", "datePublication", tags,
            count(*) OVER () AS total,
            ${rankSql} AS rank
     FROM legal_documents

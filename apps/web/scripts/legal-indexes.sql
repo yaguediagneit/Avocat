@@ -7,7 +7,7 @@
 --      tolérance aux fautes de frappe (similarity).
 --   2. unaccent + colonne `search_vector` tsvector GÉNÉRÉE
 --      (GENERATED ALWAYS AS … STORED, pondération titre A / resume B /
---      texte C / métadonnées D) + index GIN. La colonne est déclarée
+--      texte C — métadonnées exclues) + index GIN. La colonne est déclarée
 --      `Unsupported("tsvector")` dans le schéma Prisma : db push la
 --      crée vide sur les nouvelles bases, le bloc DO ci-dessous la
 --      remplace par la version générée ; sur les bases existantes
@@ -26,8 +26,14 @@ LANGUAGE sql
 IMMUTABLE STRICT PARALLEL SAFE
 AS $$ SELECT public.unaccent('public.unaccent'::regdictionary, $1) $$;
 
--- Colonne tsvector générée (pondérée). Recréée uniquement si elle
--- n'est pas déjà une colonne générée — sinon on ne touche à rien.
+-- Colonne tsvector générée (pondérée). Ne porte QUE sur le contenu
+-- éditorial (titre/numéro A, résumé B, texte C) : les métadonnées
+-- facettées (juridiction, matière, source, statut) sont exclues pour
+-- que chaque résultat contienne réellement les termes recherchés —
+-- sinon « penal » remonterait tous les docs matiere='penal', « justice »
+-- toute la source Justice, « sénégal » presque tout le corpus.
+-- Recréée si absente, non générée, ou générée avec l'ancienne
+-- expression incluant les métadonnées.
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -35,6 +41,7 @@ BEGIN
     WHERE table_name = 'legal_documents'
       AND column_name = 'search_vector'
       AND is_generated = 'ALWAYS'
+      AND generation_expression NOT LIKE '%juridiction%'
   ) THEN
     ALTER TABLE legal_documents DROP COLUMN IF EXISTS search_vector;
     ALTER TABLE legal_documents
@@ -42,11 +49,6 @@ BEGIN
         setweight(to_tsvector('french', immutable_unaccent(coalesce(titre, '') || ' ' || coalesce(numero, ''))), 'A')
         || setweight(to_tsvector('french', immutable_unaccent(coalesce(resume, ''))), 'B')
         || setweight(to_tsvector('french', immutable_unaccent(coalesce(texte, ''))), 'C')
-        || setweight(
-             to_tsvector('french', immutable_unaccent(
-               coalesce(juridiction, '') || ' ' || coalesce(matiere, '') || ' '
-               || coalesce(source, '') || ' ' || coalesce(statut, '')
-             )), 'D')
       ) STORED;
   END IF;
 END $$;

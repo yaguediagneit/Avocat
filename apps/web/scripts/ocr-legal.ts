@@ -16,7 +16,7 @@
 //   node node_modules/tsx/dist/cli.mjs scripts/ocr-legal.ts \
 //     [--id <uuid>] [--source vie-publique|justice|…] \
 //     [--garbled]      # texte présent mais suspect
-//     [--limit N] [--max-pages 80] [--delay 300]
+//     [--limit N] [--max-pages 80] [--delay 300] [--force] [--workers N]
 // ============================================================
 import path from "path";
 import fs from "fs";
@@ -51,9 +51,11 @@ const PDFJS_BASE = path
 const DELAY = parseInt(arg("delay") || "300", 10);
 const LIMIT = arg("limit") ? parseInt(arg("limit")!, 10) : Infinity;
 const MAX_PAGES = arg("max-pages") ? parseInt(arg("max-pages")!, 10) : 80;
+const WORKERS = Math.max(1, parseInt(arg("workers") || "1", 10) || 1);
 const ONLY_ID = arg("id");
 const ONLY_SOURCE = arg("source");
 const WANT_GARBLED = has("garbled");
+const FORCE = has("force");
 const DRY_RUN = has("dry-run");
 
 const jar: Jar = { cookies: new Map() };
@@ -81,7 +83,7 @@ function pdfUrlOf(meta: any, sourceUrl: string | null): string | null {
 
 async function ocrPdf(
   pdfBytes: Buffer,
-  worker: any,
+  workers: any[],
   tmpPrefix: string
 ): Promise<{ text: string; pages: number }> {
   const pdfjs = await getPdfjs();
@@ -94,30 +96,41 @@ async function ocrPdf(
     wasmUrl: `${PDFJS_BASE}/wasm/`,
   }).promise;
   const total = Math.min(doc.numPages, MAX_PAGES);
-  const parts: string[] = [];
-  for (let i = 1; i <= total; i++) {
-    const page = await doc.getPage(i);
-    const viewport = page.getViewport({ scale: 2 });
-    const canvas = createCanvas(
-      Math.ceil(viewport.width),
-      Math.ceil(viewport.height)
-    );
-    await page.render({
-      canvasContext: canvas.getContext("2d"),
-      viewport,
-    }).promise;
-    const png = canvas.toBuffer("image/png");
-    const tmp = path.join(os.tmpdir(), `${tmpPrefix}-p${i}.png`);
-    fs.writeFileSync(tmp, png);
-    try {
-      const ret = await worker.recognize(png);
-      parts.push(ret.data.text || "");
-    } finally {
-      fs.unlink(tmp, () => {});
+  const parts: string[] = new Array(total);
+  let next = 0;
+  let done = 0;
+  const run = async (worker: any, wi: number) => {
+    while (next < total) {
+      const idx = next++;
+      const pageNo = idx + 1;
+      const page = await doc.getPage(pageNo);
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = createCanvas(
+        Math.ceil(viewport.width),
+        Math.ceil(viewport.height)
+      );
+      await page.render({
+        canvasContext: canvas.getContext("2d"),
+        viewport,
+      }).promise;
+      const png = canvas.toBuffer("image/png");
+      const tmp = path.join(os.tmpdir(), `${tmpPrefix}-w${wi}-p${pageNo}.png`);
+      fs.writeFileSync(tmp, png);
+      try {
+        const ret = await worker.recognize(png);
+        parts[idx] = ret.data.text || "";
+      } finally {
+        fs.unlink(tmp, () => {});
+      }
+      done++;
+      if (done % 10 === 0) console.log(`      … ${done}/${total}`);
     }
-    if (i % 10 === 0) console.log(`      … page ${i}/${total}`);
+  };
+  try {
+    await Promise.all(workers.map((w, i) => run(w, i)));
+  } finally {
+    await doc.destroy();
   }
-  await doc.destroy();
   return { text: parts.join("\n\n").replace(/\n{3,}/g, "\n\n").trim(), pages: total };
 }
 
@@ -143,6 +156,7 @@ async function main() {
   const todo = docs.filter((d) => {
     const pdf = pdfUrlOf(d.metadata as any, d.sourceUrl);
     if (!pdf) return false;
+    if (FORCE) return true;
     const len = (d.texte || "").trim().length;
     if (len < 80) return true; // scan sans texte
     if (WANT_GARBLED && garbledScore(d.texte!) > 0.5) return true;
@@ -153,7 +167,9 @@ async function main() {
   if (!todo.length) return;
 
   const { createWorker } = await getTesseract();
-  const worker = await createWorker("fra");
+  const workers = await Promise.all(
+    Array.from({ length: WORKERS }, () => createWorker("fra"))
+  );
   let ok = 0, fail = 0;
   try {
     for (let i = 0; i < todo.length; i++) {
@@ -167,7 +183,7 @@ async function main() {
         });
         const { text, pages } = await ocrPdf(
           Buffer.from(body as ArrayBuffer),
-          worker,
+          workers,
           d.id.slice(0, 8)
         );
         if (text.length < 30) {
@@ -181,7 +197,7 @@ async function main() {
             where: { id: d.id },
             data: {
               texte: text,
-              metadata: { ...meta, ocr: true, ocrPages: pages, ocrAt: new Date().toISOString() },
+              metadata: { ...meta, ocr: true, ocrNeeded: false, ocrPages: pages, ocrAt: new Date().toISOString() },
             },
           });
         }
@@ -193,7 +209,7 @@ async function main() {
       }
     }
   } finally {
-    await worker.terminate();
+    await Promise.all(workers.map((w) => w.terminate()));
   }
   console.log(`\nTerminé : ${ok} OCRisé(s), ${fail} échec(s).`);
   await publicPrisma.$disconnect();

@@ -43,7 +43,7 @@ export function LegalFilters({ q, values, options }: LegalFiltersProps) {
   };
 
   const reset = () => {
-    router.push(q ? `${pathname}?q=${encodeURIComponent(q)}` : pathname);
+    router.push(pathname);
   };
 
   const select = (
@@ -108,6 +108,14 @@ export function LegalFilters({ q, values, options }: LegalFiltersProps) {
               defaultValue={q}
               placeholder="Rechercher un texte, une référence, un article… (ex. « divorce », « 2001-03 », « bail »)"
               autoComplete="off"
+              onKeyDown={(e) => {
+                // Entrée = bouton « Filtrer » : soumet tout le
+                // formulaire (recherche + filtres + dates).
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
               className="w-full rounded-md border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm text-black outline-none focus:border-cabinet-500 focus:ring-1 focus:ring-cabinet-500"
             />
           </span>

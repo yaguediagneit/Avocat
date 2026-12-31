@@ -33,3 +33,4 @@ tmp-*
 tsc-out.txt
 ~$*
 *.traineddata
+apps/web/data/legal-export/
