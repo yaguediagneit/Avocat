@@ -485,8 +485,10 @@
   - `ingest-viepublique.ts` : **API JSON ouverte** de vie-publique.sn
     (`/api/documents?type=…&page=N&limit=100`) — le catalogue le plus
     complet des textes sénégalais : ~1 800 `law`, ~260 `decree`, ~110
-    `ministerial_order`, circulaires, et ~4 800 `official_journal` (JO
-    entiers, très lourd — hors des types par défaut). PDF joint
+    `ministerial_order`, ~600 `decision` (autorités de régulation :
+    ARCOP, ARTP, CRSE… sanctions/agréments), ~60 `code`, circulaires,
+    et ~4 800 `official_journal` (JO entiers, très lourd — à n'activer
+    qu'avec `--types official_journal --since AAAA-MM-JJ`). PDF joint
     `/docs/<file.id>/<name>.pdf` ; beaucoup sont des scans (texte vide)
     mais les notices n°/date/titre restent recherchables. Options :
     `--types`, `--since`, `--no-pdf` (notices seules), `--limit`.

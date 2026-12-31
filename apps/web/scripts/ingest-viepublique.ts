@@ -6,8 +6,9 @@
 // API JSON ouverte :
 //   GET /api/documents?page=N&limit=100&sortBy=-publish_date&type=<t>
 // Types utiles : law (≈1 800), decree (≈260), ministerial_order
-// (≈110), circular, official_journal (≈4 800 — très lourd, à
-// n'activer qu'avec --types …,official_journal).
+// (≈110), decision (≈600), code (≈60), circular (≈4),
+// official_journal (≈4 800 — très lourd, n'activer qu'avec
+// --types …,official_journal et idéalement --since AAAA-MM-JJ).
 // Chaque document a un PDF joint : /docs/<file.id>/<filename>.
 // Le texte est extrait quand le PDF a une couche texte
 // (sinon notice seule conservée).
@@ -48,6 +49,8 @@ const TYPE_MAP: Record<string, string> = {
   treaty: "reglement",
   /// Collection « codes » consolidés (CPP, protection des données…).
   code: "autre",
+  /// Décisions des autorités (ARTP, CRSE, sanctions, agréments…).
+  decision: "decision",
 };
 
 const writer = new IngestWriter(DRY_RUN, OUT);
