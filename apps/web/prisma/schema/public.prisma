@@ -103,9 +103,9 @@ model LegalDocument {
   tags            Json?     @default("[]")
   actif           Boolean   @default(true)
   metadata        Json?
-  /// Colonne tsvector générée par scripts/legal-indexes.sql
-  /// (GENERATED ALWAYS AS … STORED) pour la recherche plein texte.
-  /// Unsupported : gérée en SQL, jamais lue/écrite via Prisma.
+  /// Colonne tsvector maintenue par trigger (scripts/legal-indexes.sql)
+  /// pour la recherche plein texte. Unsupported : gérée en SQL,
+  /// jamais lue/écrite via Prisma.
   searchVector    Unsupported("tsvector")? @map("search_vector")
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt

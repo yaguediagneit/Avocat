@@ -148,10 +148,10 @@ export function legalSearchWhere(p: LegalSearchParams): Record<string, unknown> 
 /* Recherche plein texte (PostgreSQL FTS)                              */
 /* ------------------------------------------------------------------ */
 
-/// Colonne tsvector stockée, générée par scripts/legal-indexes.sql
-/// (pondération titre A / resume B / texte C / métadonnées D,
-/// unaccent + stemming 'french'). Persistée → le WHERE et le
-/// ts_rank la lisent sans réévaluer to_tsvector sur `texte`.
+/// Colonne tsvector stockée, maintenue par le trigger de
+/// scripts/legal-indexes.sql (titre+numéro A / resume B / texte C,
+/// unaccent + stemming 'french'). Persistée → le WHERE et le ts_rank la
+/// lisent sans réévaluer to_tsvector sur `texte`.
 const FTS_COLUMN = "search_vector";
 
 export interface LegalFtsItem {

@@ -518,15 +518,22 @@
   `--limit`, `--max-pages`, `--dry-run`. Idempotent (metadata.ocr=true).
 - Recherche plein texte : `legalSearchFts` (lib/legal.ts) utilisée par la
   page et `/api/legal/documents` dès qu'un `q` est présent. Colonne
-  `search_vector` tsvector **générée** (unaccent + stemming 'french',
+  `search_vector` tsvector **simple** (unaccent + stemming 'french',
   poids titre A / resume B / texte C — métadonnées facettées exclues
   pour que chaque résultat contienne les termes) déclarée
-  `Unsupported("tsvector") @map("search_vector")` dans le schéma et
-  créée par `scripts/legal-indexes.sql` (bloc DO : ne recrée que si non
-  générée — db push la crée vide sur les nouvelles bases). Requêtes :
-  `websearch_to_tsquery` (ET entre mots, "phrases", -exclusions) +
-  repli ILIKE/trigramme pour fautes de frappe, tri par `ts_rank` +
-  similarité. **Ne pas** remonter `texte` dans un ts_rank calculé à la
+  `Unsupported("tsvector")? @map("search_vector")` dans le schéma.
+  **Ne pas la remettre en colonne générée** : `prisma db push` ne sait
+  pas altérer une colonne générée (boucle de retry → 502). À la place :
+  `scripts/legal-fts-pre.sql` tourne AVANT `db push` dans
+  docker-entrypoint.sh et convertit l'ancienne colonne générée en
+  colonne simple (DROP EXPRESSION) ; `scripts/legal-indexes.sql` tourne
+  ensuite en arrière-plan et maintient le vecteur par TRIGGER
+  (`legal_documents_search_vector_tgr`, expression partagée
+  `legal_documents_tsvector()`) + crée les index GIN/B-tree.
+  Requêtes : `websearch_to_tsquery` (ET entre mots, "phrases",
+  -exclusions) + repli ILIKE/trigramme pour fautes de frappe, tri par
+  `ts_rank` + similarité ; repli Prisma si la colonne n'existe pas
+  encore. **Ne pas** remonter `texte` dans un ts_rank calculé à la
   volée (coût >10 s) — la colonne stockée est faite pour ça.
 - Veille périodique : `scripts/ingest-corpus.ts` (npm `legal:ingest`)
   chaîne tous les connecteurs (`--sources`, `--pays`, `--limit`,
