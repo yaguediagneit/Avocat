@@ -34,7 +34,7 @@ export const legalDocumentInputSchema = z.object({
   numero: z.string().max(120).optional().nullable(),
   titre: z.string().min(1).max(500),
   resume: z.string().max(20000).optional().nullable(),
-  texte: z.string().max(500000).optional().nullable(),
+  texte: z.string().max(2000000).optional().nullable(),
   juridiction: z.string().max(200).optional().nullable(),
   matiere: z.enum(LEGAL_MATIERES).optional().nullable(),
   source: z.string().max(60).default("autre"),
