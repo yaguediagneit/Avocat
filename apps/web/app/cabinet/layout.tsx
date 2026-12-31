@@ -1,6 +1,7 @@
 import { prisma, publicPrisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { getRoleByName, hasPermission, RoleInfo } from "@/lib/rbac";
+import { gedCanRead } from "@/lib/ged";
 import { isSuperAdmin } from "@/lib/superadmin";
 import { CabinetShell, ShellNavGroup } from "@/components/cabinet-shell";
 
@@ -11,6 +12,9 @@ interface NavItemDef {
   /// Permission requise (resource + action) pour afficher le lien.
   /// `null`/absent = visible par tout utilisateur authentifié du cabinet.
   permission?: { resource: string; action: "read" | "write" } | null;
+  /// Prédicat personnalisé (ex. GED : ressource dédiée avec repli
+  /// « documents » pour les rôles existants) — prioritaire sur `permission`.
+  check?: (role: RoleInfo) => boolean;
   /// Icône dédiée (clé de ICONS dans cabinet-shell) pour les bottomItems.
   icon?: string;
 }
@@ -28,7 +32,7 @@ const TOP_ITEMS: NavItemDef[] = [
 
 // Liens affichés après tous les groupes (en bas du menu, après « Administration »).
 const BOTTOM_ITEMS: NavItemDef[] = [
-  { href: "/cabinet/ged", label: "GED", icon: "ged", permission: { resource: "documents", action: "read" } },
+  { href: "/cabinet/ged", label: "GED", icon: "ged", check: gedCanRead },
 ];
 
 const NAV_GROUPS: NavGroupDef[] = [
@@ -138,6 +142,7 @@ export default async function DashboardLayout({
   }
 
   const permitted = (l: NavItemDef) => {
+    if (l.check) return !!roleInfo && l.check(roleInfo);
     if (!l.permission) return true;
     if (!roleInfo) return false;
     return hasPermission(roleInfo, l.permission.resource, l.permission.action);

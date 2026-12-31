@@ -413,8 +413,12 @@
 - API : `POST /api/ged/action` (mutations), `POST /api/ged/upload` (XHR multi-fichiers + versions),
   `GET /api/ged/data`, `GET /api/ged/file/[id]/content?mode=view|download&v=n` (Aperçu/téléchargement
   contrôlé par les niveaux de dossier), `GET /api/ged/journal` (JSON + `export=csv`).
-- Permissions : réutilise la ressource RBAC `documents` (read/write/delete) — pas de ressource
-  `ged` dédiée ; le journal est réservé aux admins (`gedCanViewJournal`).
+- Permissions : ressource RBAC dédiée `ged` (read/write/delete) dans
+  `/cabinet/parametrage/roles`, appliquée par `gedCanRead/Write/Delete`
+  (`lib/ged.ts`) — elle pilote aussi le lien de menu. Compatibilité :
+  un rôle sans clé `ged` dans ses permissions retombe sur `documents`
+  (repli historique) ; dès que la clé `ged` existe, même vide, elle
+  fait foi. Le journal est réservé aux admins (`gedCanViewJournal`).
 - Stockage : fichiers dans S3 via `lib/ged.ts` (`gedStore`/`gedReadStored`, clés
   `tenants/{tenantId}/ged/...`), sha256, limite 10 Mo, pdf/doc/xls/images.
 - Le client Prisma tenant doit être régénéré après ajout des modèles

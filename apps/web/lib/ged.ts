@@ -58,19 +58,31 @@ export const GED_LEVEL_RANK: Record<string, number> = { aucun: 0, lecture: 1, mo
 export type GedLevel = "aucun" | "lecture" | "modification";
 
 // ─────────────────────────── Droits ───────────────────────────
-// La GED réutilise la permission « documents » du RBAC cabinet
-// (lecture / écriture / suppression). Le journal est réservé aux admins.
+// La GED a sa propre ressource « ged » dans le paramétrage des rôles
+// (lecture / écriture / suppression). Compatibilité : un rôle dont les
+// permissions ne contiennent pas la clé « ged » retombe sur la
+// permission « documents » (comportement historique) ; dès que la clé
+// existe — même vide — elle fait foi et permet de couper l'accès.
+// Le journal est réservé aux admins.
+
+function gedPerm(role: RoleInfo, action: string): boolean {
+  const perms = role.permissions || {};
+  if (Object.prototype.hasOwnProperty.call(perms, "ged")) {
+    return hasPermission(role, "ged", action);
+  }
+  return hasPermission(role, "documents", action);
+}
 
 export function gedCanRead(role: RoleInfo): boolean {
-  return hasPermission(role, "documents", "read");
+  return gedPerm(role, "read");
 }
 
 export function gedCanWrite(role: RoleInfo): boolean {
-  return gedCanRead(role) && hasPermission(role, "documents", "write");
+  return gedCanRead(role) && gedPerm(role, "write");
 }
 
 export function gedCanDelete(role: RoleInfo): boolean {
-  return gedCanWrite(role) && (role.estAdmin || hasPermission(role, "documents", "delete"));
+  return gedCanWrite(role) && (role.estAdmin || gedPerm(role, "delete"));
 }
 
 export function gedCanViewJournal(role: RoleInfo): boolean {

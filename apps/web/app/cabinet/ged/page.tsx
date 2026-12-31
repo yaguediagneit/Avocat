@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getServerAuth } from "@/lib/server-auth";
-import { hasPermission } from "@/lib/rbac";
 import { gedCanRead } from "@/lib/ged";
 import { getGedData, GedDataParams } from "@/lib/ged-data";
 import { GedApp } from "@/components/ged/ged-app";
@@ -15,7 +14,7 @@ function first(v: string | string[] | undefined): string | undefined {
 
 export default async function GedPage({ searchParams }: { searchParams: SP }) {
   const auth = await getServerAuth();
-  if (!gedCanRead(auth.role) || !hasPermission(auth.role, "documents", "read")) {
+  if (!gedCanRead(auth.role)) {
     redirect("/cabinet");
   }
 

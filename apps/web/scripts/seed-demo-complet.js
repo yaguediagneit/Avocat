@@ -85,11 +85,11 @@ async function seedParametres(db, tag) {
 /* Rôles / utilisateurs de démo                                        */
 /* ------------------------------------------------------------------ */
 const ROLES = [
-  { nom: "Avocat responsable", permissions: { dossiers: ["read", "write", "validate", "close"], clients: ["read", "write"], taches: ["read", "write"], documents: ["read", "write", "publish"], missions: ["read", "write"], transactions: ["read", "write"], demarches: ["read", "write"] }, estAdmin: false, estClient: false, niveauConfidentialiteMax: 3 },
+  { nom: "Avocat responsable", permissions: { dossiers: ["read", "write", "validate", "close"], clients: ["read", "write"], taches: ["read", "write"], documents: ["read", "write", "publish"], ged: ["read", "write"], missions: ["read", "write"], transactions: ["read", "write"], demarches: ["read", "write"] }, estAdmin: false, estClient: false, niveauConfidentialiteMax: 3 },
   { nom: "Huissier de justice", permissions: { missions: ["read", "write"], dossiers: ["read"] }, estAdmin: false, estClient: false, niveauConfidentialiteMax: 1 },
   { nom: "Architecte", permissions: { missions: ["read", "write"], dossiers: ["read"] }, estAdmin: false, estClient: false, niveauConfidentialiteMax: 1 },
-  { nom: "Conseiller juridique", permissions: { dossiers: ["read", "write"], documents: ["read", "write"], clients: ["read"] }, estAdmin: false, estClient: false, niveauConfidentialiteMax: 2 },
-  { nom: "Clerc", permissions: { dossiers: ["read", "write"], documents: ["read", "write"], taches: ["read", "write"] }, estAdmin: false, estClient: false, niveauConfidentialiteMax: 1 },
+  { nom: "Conseiller juridique", permissions: { dossiers: ["read", "write"], documents: ["read", "write"], ged: ["read", "write"], clients: ["read"] }, estAdmin: false, estClient: false, niveauConfidentialiteMax: 2 },
+  { nom: "Clerc", permissions: { dossiers: ["read", "write"], documents: ["read", "write"], ged: ["read", "write"], taches: ["read", "write"] }, estAdmin: false, estClient: false, niveauConfidentialiteMax: 1 },
   { nom: "Secrétaire", permissions: { clients: ["read", "write"], rendezVous: ["read", "write"] }, estAdmin: false, estClient: false, niveauConfidentialiteMax: 0 },
   { nom: "Comptable", permissions: { factures: ["read", "write"], paiements: ["read", "write"], comptabilite: ["read", "write"] }, estAdmin: false, estClient: false, niveauConfidentialiteMax: 0 },
 ];

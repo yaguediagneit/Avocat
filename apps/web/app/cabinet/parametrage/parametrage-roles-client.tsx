@@ -19,6 +19,7 @@ const RESOURCES = [
   { key: "clients", label: "Clients" },
   { key: "taches", label: "Tâches" },
   { key: "documents", label: "Documents" },
+  { key: "ged", label: "GED" },
   { key: "missions", label: "Missions" },
   { key: "administration", label: "Administration" },
   { key: "demarches", label: "Démarches administratives" },
