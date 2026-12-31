@@ -492,7 +492,9 @@
     `forceOcr` pour les scans avec une fine couche texte parasite).
     Les scans sont stockés `texte=null` + `metadata.ocrNeeded` puis
     repris par `ocr-legal.ts --id`. Sources dédiées ajoutées :
-    `cners` (CNERS), `praxis-fwa` (Praxis FWA).
+    `cners` (CNERS), `praxis-fwa` (Praxis FWA), `dgtss`
+    (DGTSS — Ministère du Travail : JO des codes du travail et de la
+    sécurité sociale 2026-18 / 2026-19).
 - Inaccessibles / non connectés : senlii.org (Cloudflare), assemblee.sn
   (SPA sans API publique), jo.gouv.sn (hors service), biblio.ohada.org
   (Anubis + OPAC), africanlii.org (pages documents derrière Cloudflare),

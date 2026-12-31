@@ -232,6 +232,73 @@ const ENTRIES: ManualEntry[] = [
     dateAdoption: "1973-07-31",
     tags: ["vie-publique", "code", "securite-sociale"],
   },
+  {
+    // Nouveau Code du travail = JO Loi n° 2026-18 du 3 septembre 2026,
+    // publié par la DGTSS (Ministère du Travail). Remplace le code
+    // d'origine (loi n° 97-17) dont le texte est déjà au corpus
+    // (source justice, codedutravail.pdf).
+    url: "https://dgtss.gouv.sn/wp-content/uploads/simple-file-list/Cadre-juridique/Lois/JO-Loi-n%C2%B0-2026-18-du-03-septembre-2026-portant-Code-du-Travail.pdf",
+    source: "dgtss",
+    titre: "Code du travail (loi n° 2026-18 du 3 septembre 2026)",
+    type: "loi",
+    numero: "2026-18",
+    resume:
+      "Nouveau Code du travail du Sénégal — loi n° 2026-18 du 3 septembre 2026, publiée au Journal Officiel. Remplace le code issu de la loi n° 97-17 du 1er décembre 1997.",
+    juridiction: "Sénégal — Ministère du Travail (DGTSS)",
+    matiere: "social",
+    statut: "en_vigueur",
+    dateAdoption: "2026-09-03",
+    tags: ["dgtss", "code", "travail"],
+  },
+  {
+    // Nouveau Code de la sécurité sociale = JO Loi n° 2026-19 du
+    // 3 septembre 2026 (DGTSS). Les versions antérieures (loi
+    // 73-37 / vp-435 et loi modificative 97-05) sont déjà au corpus.
+    url: "https://dgtss.gouv.sn/wp-content/uploads/simple-file-list/Cadre-juridique/Lois/JO-Loi-2026-19-du-03-septembre-2026-portant-CODE-SECURITE-SOCIALE.pdf",
+    source: "dgtss",
+    titre: "Code de la sécurité sociale (loi n° 2026-19 du 3 septembre 2026)",
+    type: "loi",
+    numero: "2026-19",
+    resume:
+      "Nouveau Code de la sécurité sociale du Sénégal — loi n° 2026-19 du 3 septembre 2026, publiée au Journal Officiel. Remplace le code issu de la loi n° 73-37 du 31 juillet 1973.",
+    juridiction: "Sénégal — Ministère du Travail (DGTSS)",
+    matiere: "social",
+    statut: "en_vigueur",
+    dateAdoption: "2026-09-03",
+    tags: ["dgtss", "code", "securite-sociale"],
+  },
+  {
+    // Loi modificative de la sécurité sociale (loi 97-17) publiée
+    // par la DGTSS — PDF JO numérisé.
+    url: "https://dgtss.gouv.sn/wp-content/uploads/simple-file-list/Cadre-juridique/Lois/Loi-abrogeant-et-completant-certaines-dispositions-de-la-loi-97-17.pdf",
+    source: "dgtss",
+    titre: "Loi abrogeant et complétant certaines dispositions de la loi n° 97-17",
+    type: "loi",
+    resume:
+      "Loi abrogeant et complétant certaines dispositions de la loi n° 97-17 (sécurité sociale). Publiée par la DGTSS.",
+    juridiction: "Sénégal — Ministère du Travail (DGTSS)",
+    matiere: "social",
+    statut: "inconnu",
+    tags: ["dgtss", "securite-sociale"],
+  },
+  {
+    // Code de la presse = loi n° 2017-27 du 13 juillet 2017
+    // (doc vie-publique 7519). PDF de 23 Mo probablement scanné :
+    // OCR requis via scripts/ocr-legal.ts si pas de couche texte.
+    url: "https://www.vie-publique.sn/docs/23bb9e00-6473-499c-80f8-870c56ba7b1d/loi-2017-27-portant-code-de-la-presse.pdf",
+    source: "vie-publique",
+    externalId: "vp-7519",
+    titre: "Code de la Presse (loi n° 2017-27 du 13 juillet 2017)",
+    type: "loi",
+    numero: "2017-27",
+    resume:
+      "Code de la presse du Sénégal — loi n° 2017-27 du 13 juillet 2017. Régit les professionnels des médias et les entreprises de presse (écrite, audiovisuelle, en ligne) : statut des journalistes, agrément des entreprises, autorégulation, régulation audiovisuelle, sanctions administratives et pénales.",
+    juridiction: "Sénégal — Ministère de la Communication",
+    matiere: "autre",
+    statut: "modifie",
+    dateAdoption: "2017-07-13",
+    tags: ["vie-publique", "code", "presse", "medias"],
+  },
 ];
 
 async function main() {
