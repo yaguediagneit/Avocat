@@ -66,7 +66,9 @@ async function main() {
       langue: d.langue,
       dateAdoption: ymd(d.dateAdoption),
       datePublication: ymd(d.datePublication),
-      tags: Array.isArray(d.tags) ? d.tags : [],
+      tags: Array.isArray(d.tags)
+        ? (d.tags as unknown[]).map((t) => String(t).trim().slice(0, 80)).filter(Boolean).slice(0, 50)
+        : [],
       metadata: d.metadata ?? undefined,
       relations: [],
     };
