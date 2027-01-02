@@ -250,12 +250,29 @@ export async function legalSearchFts(
           .join(" AND ")})`
       : "";
     matchSql = `(${FTS_COLUMN} @@ ${tsq}${fuzzyFallback})`;
+    // Part des mots de la requête présents dans le titre (sans accents) :
+    // un texte dont le titre contient les termes recherchés passe devant
+    // un gros code qui les mentionne seulement dans son corps.
+    const titleTerms = terms.length
+      ? `((${terms
+          .map(
+            (t) =>
+              `(CASE WHEN immutable_unaccent(lower(titre)) LIKE '%' || immutable_unaccent(${bind(escapeLike(t.toLowerCase()))}) || '%' ESCAPE '\\' THEN 1 ELSE 0 END)`
+          )
+          .join(" + ")})::float / ${terms.length} * 0.8)`
+      : "0";
+    // Les bonus « Code … » ne valent que pour une recherche de code
+    // (« code électoral ») — sinon ils écrasent tout texte précis.
+    const codeBoost = /(^|[^\p{L}])codes?([^\p{L}]|$)/iu.test(q)
+      ? `+ CASE WHEN titre ~* '^code([^[:alnum:]]|$)' THEN 0.8 ELSE 0 END
+      + CASE WHEN tags::text LIKE '%"code"%' THEN 0.7 ELSE 0 END`
+      : "";
     rankSql = `(
       ts_rank(${FTS_COLUMN}, ${tsq})
       + CASE WHEN titre ILIKE '%' || ${bind(escapeLike(q))} || '%' ESCAPE '\\' THEN 0.4 ELSE 0 END
       + CASE WHEN numero ILIKE '%' || ${bind(escapeLike(q))} || '%' ESCAPE '\\' THEN 0.6 ELSE 0 END
-      + CASE WHEN titre ~* '^code([^[:alnum:]]|$)' THEN 0.8 ELSE 0 END
-      + CASE WHEN tags::text LIKE '%"code"%' THEN 0.7 ELSE 0 END
+      + ${titleTerms}
+      ${codeBoost}
       + similarity(lower(titre), lower(${qi})) * 0.3
     )`;
     orderSql = `rank DESC, "datePublication" DESC NULLS LAST, titre ASC`;
