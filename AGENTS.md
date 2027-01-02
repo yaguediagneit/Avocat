@@ -500,7 +500,26 @@
     repris par `ocr-legal.ts --id`. Sources dédiées ajoutées :
     `cners` (CNERS), `praxis-fwa` (Praxis FWA), `dgtss`
     (DGTSS — Ministère du Travail : JO des codes du travail et de la
-    sécurité sociale 2026-18 / 2026-19).
+    sécurité sociale 2026-18 / 2026-19), `jafbase` (JaFBase : loi
+    organique 2017-09 Cour suprême, convention France–Sénégal 1974).
+    `--only <sous-chaîne>` (source / externalId / URL) ne rejoue que les
+    entrées voulues.
+  - `ingest-drs-sfd.ts` : médiathèque WordPress de la DRS-SFD
+    (`drs-sfd.gouv.sn/sitedrs/wp-json/wp/v2/media`, ~225 PDF) — ne garde
+    que les **textes juridiques** (regex INCLUDE/EXCLUDE : arrêtés
+    d'agrément, instructions/circulaires/décisions BCEAO, décrets, lois
+    uniformes UMOA, règlement 15/2002, traité UMOA) ; rapports, notes de
+    situation, fascicules, guides exclus. Anti-doublons : copie exacte
+    (sha1), similarité de Jaccard sur shingles de 5 mots contre tout le
+    corpus (seuil 0,85 pour les textes courts — les arrêtés d'agrément
+    partagent un gabarit), enrichissement des notices quasi vides.
+    PDF scannés ou à couche texte quasi vide (< 500 car./page) créés avec
+    `texte=null` + `ocrNeeded` → `ocr-legal.ts --source drs-sfd`. Les
+    titres sont ensuite à curer d'après le texte OCR (déjà fait pour les
+    46 créés) ; le script ignore les `drs-<id>` déjà ingérés.
+    Textes vérifiés comme déjà au corpus (donc non ré-ajoutés) :
+    Code pétrolier 2019 (FAOLEX), Code pénal (VERTIC), COCC (DRS-SFD),
+    Code de la famille (JaFBase, 4 scans partiels + version 2018).
 - Inaccessibles / non connectés : senlii.org (Cloudflare), assemblee.sn
   (SPA sans API publique), jo.gouv.sn (hors service), biblio.ohada.org
   (Anubis + OPAC), africanlii.org (pages documents derrière Cloudflare),

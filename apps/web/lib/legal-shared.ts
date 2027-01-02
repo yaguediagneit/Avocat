@@ -38,6 +38,8 @@ export const LEGAL_SOURCES: Record<string, { nom: string; url?: string }> = {
   cners: { nom: "CNERS", url: "https://www.cners.sn" },
   "praxis-fwa": { nom: "Praxis FWA", url: "https://www.praxis-fwa.com" },
   dgtss: { nom: "DGTSS — Ministère du Travail", url: "https://dgtss.gouv.sn" },
+  "drs-sfd": { nom: "DRS-SFD — Microfinance (Ministère des Finances)", url: "https://drs-sfd.gouv.sn" },
+  jafbase: { nom: "JaFBase — Droit africain", url: "https://www.jafbase.fr" },
   jo: { nom: "Journal officiel", url: "https://jo.gouv.sn" },
   manuel: { nom: "Corpus manuel" },
   autre: { nom: "Autre" },

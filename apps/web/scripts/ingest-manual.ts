@@ -12,7 +12,7 @@
 //   node node_modules/tsx/dist/cli.mjs scripts/ingest-manual.ts [--dry-run]
 // ============================================================
 import {
-  loadEnv, has, fetchPolite, pdfToText, upsertLegalDocument,
+  loadEnv, arg, has, fetchPolite, pdfToText, upsertLegalDocument,
 } from "./lib/legal-ingest";
 import type { Jar, LegalDocInput } from "./lib/legal-ingest";
 import { publicPrisma } from "../lib/prisma";
@@ -334,6 +334,43 @@ const ENTRIES: ManualEntry[] = [
     tags: ["vie-publique", "donnees-personnelles", "vie-privee", "numerique"],
   },
   {
+    // Loi organique 2017-09 sur la Cour suprême (abroge la loi 2008-35) :
+    // absente du corpus (seules 2008-35 et 2022-16 y figuraient).
+    // Le PDF jafbase est l'édition « projet + exposé des motifs + texte »
+    // publiée par la Direction des relations avec les institutions.
+    url: "https://www.jafbase.fr/docAfrique/Senegal/loi%20organique%20cour%20supr%c3%aame%20S%c3%a9n%c3%a9gal.pdf",
+    source: "jafbase",
+    externalId: "jafbase-sn-lo-2017-09",
+    titre: "Loi organique n° 2017-09 du 17 janvier 2017 abrogeant et remplaçant la loi organique n° 2008-35 du 8 août 2008 sur la Cour suprême",
+    type: "loi",
+    numero: "2017-09",
+    resume:
+      "Loi organique n° 2017-09 du 17 janvier 2017 sur la Cour suprême du Sénégal : organisation, composition, attributions, procédure devant la Cour et commissions juridictionnelles. Comprend le décret de présentation du projet et l'exposé des motifs.",
+    juridiction: "Sénégal — Cour suprême",
+    matiere: "administratif",
+    statut: "modifie",
+    dateAdoption: "2017-01-17",
+    tags: ["jafbase", "loi-organique", "cour-supreme", "justice"],
+    clean: stripPageMarkers,
+  },
+  {
+    // Convention franco-sénégalaise de coopération en matière judiciaire
+    // (Paris, 29 mars 1974) — scan 22 p. : OCR requis.
+    url: "https://www.jafbase.fr/docAfrique/Senegal/Convention.pdf",
+    source: "jafbase",
+    externalId: "jafbase-sn-convention-judiciaire-1974",
+    titre: "Convention de coopération en matière judiciaire entre la France et le Sénégal (Paris, 29 mars 1974)",
+    type: "reglement",
+    resume:
+      "Convention de coopération en matière judiciaire entre le Gouvernement de la République française et le Gouvernement de la République du Sénégal, signée à Paris le 29 mars 1974 : entraide judiciaire, signification des actes, commissions rogatoires, exequatur des décisions, extradition.",
+    juridiction: "Sénégal — France (convention bilatérale)",
+    matiere: "civil",
+    statut: "en_vigueur",
+    dateAdoption: "1974-03-29",
+    tags: ["jafbase", "convention", "france", "entraide-judiciaire", "traite"],
+    forceOcr: true,
+  },
+  {
     // Loi 1981-21 (loyer illicite) : le texte stocké ne contient que
     // des en-têtes de pages — le PDF est un scan 19 p. → OCR requis.
     url: "https://www.vie-publique.sn/docs/6606eb1f-f208-4dc1-85be-612e18e1e6e5/loi-n-1981-21-du-25-juin-1981-reprimant-la-hausse-illicite-du-loyer-des-locaux-a-usage-d-habitation-6140.pdf",
@@ -354,7 +391,9 @@ const ENTRIES: ManualEntry[] = [
 ];
 
 async function main() {
+  const only = arg("only");
   for (const e of ENTRIES) {
+    if (only && !`${e.source} ${e.externalId || ""} ${e.url}`.includes(only)) continue;
     console.log(`\n=== ${e.titre} (${e.url})`);
     try {
       await processEntry(e);
